@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Data: the trace is downloaded, not committed
+data/raw/*
+!data/raw/README.md
+
+# Office lock files and OS files
+~$*
+.DS_Store
+Thumbs.db
+
+# Local scratch work
+.agentTempWork/
