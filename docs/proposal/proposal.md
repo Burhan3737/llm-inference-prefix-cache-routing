@@ -5,46 +5,47 @@
 
 ## 1. Problem description and motivation
 
-A service that runs a large language model keeps several identical copies (replicas) of the model, and a
-router sends each incoming request to one of them. Many requests begin with the same text, such as a shared
-system prompt. A replica that has already processed that beginning keeps the result in a cache and can skip
-that part of the work for later requests. The router therefore has two goals that pull in opposite
-directions: spread the work evenly, and send requests with the same beginning to the same replica.
+An LLM service runs several identical copies (replicas) of the same model, and a router decides which
+replica handles each incoming request. Many requests start with the same text, for example a system
+prompt that a product sends with every user question. A replica that has already processed this shared
+prefix keeps the result in its cache and can skip that work for later requests with the same prefix. So
+the router has two goals that conflict: keep the load even across replicas, and send requests with the
+same prefix to the same replica.
 
-The project studies this as an optimization problem. There are $m$ identical replicas and $n$ requests.
-Request $j$ has work $p_j$ and a prefix label. Each prefix has one home replica that holds it in cache. On
-its home replica request $j$ costs $p_j - s_j$, where the saving satisfies $0 \le s_j \le \alpha p_j$ for a
-constant $\alpha < 1$; on any other replica it costs $p_j$. The task is to assign every request to one
+I model this as an optimization problem. There are $m$ identical replicas and $n$ requests. Request $j$
+has work $p_j$ and a prefix label, and each prefix has one home replica that holds it in cache. On its
+home replica, request $j$ costs $p_j - s_j$, where the saving satisfies $0 \le s_j \le \alpha p_j$ for a
+constant $\alpha < 1$; on any other replica it costs $p_j$. The goal is to assign every request to a
 replica so that the largest total cost on any replica (the makespan) is as small as possible.
 
-Without the cache ($s_j = 0$) this is the classical problem of scheduling jobs on identical parallel
-machines, which is NP-hard. The questions the project will answer are:
+With no cache ($s_j = 0$) this is the classical problem of scheduling jobs on identical parallel
+machines, which is NP-hard. The project will answer three questions:
 
-1. How far from optimal are simple routing rules, in the worst case and on realistic inputs?
-2. Routing only by load ignores the cache, and routing only by cache can overload one replica. Can a rule
-   with one parameter move between the two, and how does the best setting depend on how much the cache
-   saves and on how unevenly prefixes are shared?
-3. Do conclusions drawn when all requests are known in advance still hold when requests arrive over time?
+1. How far from the optimum are simple routing rules, both in the worst case and on realistic inputs?
+2. Routing by load alone ignores the cache, and routing by cache alone can overload one replica. Can a
+   rule with a single parameter cover the range between the two, and how does the best value of that
+   parameter depend on the size of the cache saving and on how unevenly requests share prefixes?
+3. Do the results obtained when all requests are known in advance still hold when requests arrive over
+   time?
 
 ## 2. Background and existing algorithms
 
 **Scheduling on identical machines.** Graham's list scheduling places each job on the machine with the
-least load so far; its makespan is at most $2 - 1/m$ times the optimum [3]. Sorting the jobs from longest to
-shortest first (LPT) improves this to $4/3 - 1/(3m)$ [4]. CLRS presents the problem and the greedy
-2-approximation as Problem 35-5 [1]. With two machines the problem is NP-hard by a reduction from the
-set-partition problem [1, Ex. 34.5-5; 2].
+smallest current load; its makespan is at most $2 - 1/m$ times the optimum [3]. Sorting the jobs from
+longest to shortest first (LPT) improves the bound to $4/3 - 1/(3m)$ [4]. CLRS covers the problem and
+the greedy 2-approximation in Problem 35-5 [1]. Even with two machines the problem is NP-hard, by a
+reduction from set-partition [1, Ex. 34.5-5; 2].
 
 **Routing rules used in practice.** Round-robin and random assignment ignore both load and cache.
-Consistent hashing sends each key to a fixed server, which keeps caches useful but can overload a server.
-Mirrokni, Thorup and Zadimoghaddam bound this by giving every server a capacity of $c$ times the average
-load and passing a request on when its server is full [5]. The Ray Serve library applies a similar idea to
-language models: it routes by matching prefix while replica queues are close in length, and otherwise falls
-back to load balancing [6]. Recent research states that balancing load and maximizing cache hits are
-conflicting objectives and treats cache eviction and routing together [7].
+Consistent hashing always sends a key to the same server, which keeps caches useful but can overload a
+server. Mirrokni, Thorup and Zadimoghaddam limit this by giving each server a capacity of $c$ times the
+average load and passing a request on when its server is full [5]. The Ray Serve library uses a similar
+idea for LLMs: it routes by prefix match while replica queue lengths are close, and switches to load
+balancing when they are not [6]. Recent work notes that balancing load and maximizing cache hits are
+conflicting objectives, and handles cache eviction and routing together [7].
 
-These sources give rules and measurements for full systems. This project instead isolates the routing
-decision (which replica each request goes to), so that each rule can be compared with an exact optimum and
-with a proven bound.
+These works evaluate complete serving systems. I study the routing decision (which replica each request
+goes to) on its own, so that each rule can be compared with the exact optimum and with a proven bound.
 
 ## 3. Proposed work
 
@@ -54,26 +55,27 @@ with a proven bound.
 |---|---|
 | Round-robin, random | Baselines that use neither load nor cache |
 | Least loaded | Graham's list scheduling |
-| LPT | Longest request first, then least loaded (requires all requests in advance) |
+| LPT | Longest request first, then least loaded (needs all requests in advance) |
 | Pure affinity | Always the home replica |
 | Bounded-load affinity | The home replica if its load is at most $c$ times the average load, otherwise the least loaded replica |
 
-**Exact methods (the yardstick and test check, not routing rules).**
+**Exact methods (used to check the rules, not to route).**
 
 | Method | Scope |
 |---|---|
 | Brute force | Tries every assignment; any $m$, small $n$ |
 | Dynamic programming over reachable loads | $m = 2$; time proportional to $n$ times the total work |
 
-Bounded-load affinity is the modification studied. It adapts the idea of [5] to requests of different sizes
-and to a cache saving; $c = 1$ gives pure load balancing and $c = \infty$ gives pure affinity.
+Bounded-load affinity is the modification I study. It adapts the idea of [5] to requests of different
+sizes and to a cache saving; $c = 1$ gives pure load balancing and $c = \infty$ gives pure affinity.
 
 **Analysis.** (a) A proof that the problem is NP-hard, by reduction from set-partition. (b) Lower bounds on
-the optimum, following CLRS Problem 35-5. (c) Worst-case ratios for least loaded and for bounded-load
-affinity in the cached setting, where Graham's bounds no longer apply directly; the aim is to prove bounds
-that depend on $m$, $c$ and $\alpha$. (d) Inputs on which pure affinity and cache-blind balancing each
-perform badly. (e) Running time and space of every algorithm, including the pseudo-polynomial time of the
-exact dynamic program.
+the optimal makespan, following CLRS Problem 35-5, used to judge the rules on inputs too large to solve
+exactly. (c) Worst-case ratios to the optimum for least loaded and for bounded-load affinity when the
+cache makes costs depend on the replica, a case Graham's bounds do not cover; the aim is bounds in terms
+of $m$, $c$ and $\alpha$. (d) Inputs on which pure affinity, and rules that ignore the cache, each perform
+badly. (e) Running time and space of every algorithm, including the pseudo-polynomial time of the
+dynamic program.
 
 **Experiments.**
 
@@ -85,32 +87,33 @@ exact dynamic program.
 - *The parameter:* $c$ from 1 to $\infty$ and $\alpha$ from 0 to 0.9, showing the trade-off between
   makespan and cache hits.
 - *Worst cases:* the inputs from (d), comparing the measured ratio with the predicted one.
-- *Arrivals over time:* an event-driven simulation of $m$ servers that replays arrival times and token
+- *Arrivals over time:* an event-driven simulation of $m$ replicas that replays arrival times and token
   counts from the Azure LLM inference trace [8, 9].
 
-**Performance measures.** Makespan and its ratio to the optimum or lower bound; cache hit rate; algorithm
-running time (median of repeated runs); and, in the simulation, mean and 95th-percentile response time.
+**Performance measures.** Makespan and its ratio to the optimum or lower bound; cache hit rate; running
+time of each algorithm (median of repeated runs); and, in the simulation, mean and 95th-percentile
+response time.
 
-**Assumptions.** The trace records only arrival time and token counts, so prefix labels are generated
-synthetically and the work of a request is modelled as a weighted sum of its input and output tokens. Each
-replica serves one request at a time, although real servers process several together. The cache contents
-are fixed. All three will be stated as limitations.
+**Assumptions.** The trace records only arrival times and token counts, so prefix labels are generated
+synthetically and the work of a request is modelled as a weighted sum of its input and output tokens.
+Each replica serves one request at a time, although real servers batch several together, and the cache
+contents are fixed. I will state all three as limitations.
 
 **Evaluation of the outcome.** Every routing rule, and the dynamic program, is tested against brute force
-on small inputs, and the project succeeds if each question in Section 1 is answered by a proof or by a
+on small inputs. The project succeeds if each question in Section 1 is answered by a proof or by a
 measurement.
 
 ## 4. Timeline
 
 | Dates | Work |
 |---|---|
-| Nov 13–18 | Formal problem statement; routing rules and exact solvers; tests against brute force; NP-hardness proof |
+| Nov 13–18 | Formal problem statement; routing rules and exact methods; tests against brute force; NP-hardness proof |
 | Nov 19–22 | Respond to feedback; bounds and worst-case inputs; trace loading and simulator |
 | Nov 23–28 | Run all experiments; results frozen Nov 28 |
 | Nov 29 – Dec 2 | Presentation slides and rehearsal |
 | Dec 3–8 | Presentation; final report and code |
 
-If time is short, the simulation with arrivals over time is reduced before any of the analysis.
+If time runs short, I will reduce the simulation of arrivals over time before cutting any of the analysis.
 
 ## References
 
