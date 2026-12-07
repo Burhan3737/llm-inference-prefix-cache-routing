@@ -17,3 +17,6 @@ Thumbs.db
 
 # Local scratch work
 .agentTempWork/
+
+# Local session notes
+CLAUDE.local.md
