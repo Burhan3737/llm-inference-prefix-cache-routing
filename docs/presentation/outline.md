@@ -1,0 +1,60 @@
+# Presentation outline (draft for review)
+
+15 minutes, about 12 slides plus backups. One message per slide; a figure on every content slide; text kept
+to a title and at most three short lines. Every number below comes from the notebook.
+
+**The thread through the whole talk:** one 8-request example (3 replicas, prefixes A, B, C). Every
+algorithm is shown on it, so the audience sees where each one wins and where it fails, then the large
+experiments confirm what the example suggests.
+
+| # | Slide | Message (one sentence) | Visual | Time |
+|---|---|---|---|---|
+| 1 | Title | Routing LLM requests: balance the load or reuse the cache? | title only | 0:15 |
+| 2 | Motivation | LLM services run many copies of a model; requests share long prefixes (system prompts), and a replica that has cached a prefix skips that work | **running animation**: requests arrive and are routed to 3 replicas; hits shrink, misses do not | 1:15 |
+| 3 | The conflict | Load first spreads work but loses the cache; cache first keeps the cache but overloads one replica | **running animation**, two routers side by side on the same stream | 1:00 |
+| 4 | The model | m replicas, n requests; request j has work p_j, saving s_j on its home replica; goal: smallest makespan (the busiest replica) | the 8-request example as a diagram; assumptions in one footer line | 1:00 |
+| 5 | Why it is hard | With no cache and 2 replicas, it is already PARTITION (NP-complete); brute force tries m^n routings | the reduction picture + brute-force growth figure | 1:15 |
+| 6 | How we measure | Three yardsticks: brute force (tiny inputs), DP for 2 replicas (pseudo-polynomial), a lower bound (any size; our cache-aware part makes it tight far more often) | three small boxes: what each gives, its cost, its limit | 1:15 |
+| 7 | The rules, built up | Ignore everything → load only → cache only → both: round-robin, least loaded, pure affinity, bounded-load (c), earliest finish (k) | a ladder: one line and one running time per rule | 1:30 |
+| 8 | One example, every rule | Load-only and cache-only both get 14; bounded-load and earliest finish get 11; the best is 9 | `03_rules_on_example.png` (cut to 4–5 panels) | 1:15 |
+| 9 | Finding 1: the cache breaks the classic guarantees | Least loaded is within 2 − 1/m without a cache, but reached 10 × the best with one; earliest finish never went past 2 × | bar chart: worst ratio seen per rule, with and without a cache | 1:00 |
+| 10 | Finding 2: one knob is not enough | c (a percentage of the average) has a narrow sweet spot; k (a fixed number of savings) is best at scale but too patient on tiny inputs | `03_c_sweep.png` and `03_k_sweep.png`, simplified | 1:30 |
+| 11 | Finding 3: which rule, when | Large inputs: earliest finish k = 3 is 1.04 × the floor, bounded-load 1.23, least loaded 1.43; bounded-load won only 1 of 9 settings (every prefix equally popular, half the work saved) | scoreboard bars + the alpha × skew map | 1:30 |
+| 12 | Limitations and next steps | What the model leaves out, and what would come next | short list (below) | 1:00 |
+| 13 | Takeaways | What a router designer should do with this | three lines | 0:45 |
+|   | Backup | DP table, lower bound (cache-aware part), heap version, batching numbers, definitions of c and k | | |
+
+Total about 14:30, leaving a little room.
+
+## Where the limitations go
+
+- **Slide 4 (model), one footer line:** the three assumptions the audience must know to read the results:
+  all requests are present at the start, each prefix has one fixed home, a hit saves the same fraction of the
+  work.
+- **Slide 12, the full list:** nothing finishes while others are routed (the online case is not simulated);
+  synthetic inputs, not a real trace; on large inputs we divide by a lower bound, so real gaps may be smaller;
+  the earliest-finish "never past 2 ×" is observed, not proved.
+
+Saying the key assumptions early stops questions mid-talk; collecting the rest near the end keeps the
+findings honest without interrupting them.
+
+## Batching: hint, do not add
+
+One line on slide 12 ("sorting what is already waiting helps when each replica gets few requests at a time;
+up to 1.26 → 1.03 in our tests") and one backup slide with the numbers. Reasons: it was not in the proposal,
+and it can only be judged fairly in the online model, which is not built. As a hint it shows where the work
+goes next without widening the scope.
+
+## Suggested additions (for review)
+
+1. **Slide 9 is new**: the "10 × with a cache" result is the strongest single finding and answers proposal
+   question 1 directly.
+2. **Slide 13, "how this helps"**, phrased as advice: (1) use the cache, but compare home with the emptiest
+   replica, not the average; (2) the slack must fit the scale: a fixed slack for big workloads, a percentage
+   for small ones; (3) judge rules against a lower bound, not against each other.
+3. **Map the three proposal questions to slides** (9 → Q1, 10 → Q2, 12 → Q3 as future work), so the talk
+   visibly answers what the proposal promised.
+4. **A proof sketch for slide 5:** with s_j = 0 and m = 2, a routing with makespan (sum of p_j) / 2 exists
+   exactly when the numbers can be split into two equal halves (PARTITION). Checking a given routing takes
+   O(n), so the decision version is in NP, hence NP-complete; the optimization version is NP-hard.
+   For general m it is strongly NP-hard (from 3-PARTITION), which is why the DP only works for fixed m.
