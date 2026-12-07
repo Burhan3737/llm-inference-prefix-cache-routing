@@ -24,7 +24,7 @@ If time runs short, cut the online simulation before any of the analysis.
 - [ ] Formal problem statement and notation, reused everywhere → `docs/analysis/`
 - [ ] Analysis (a): NP-hardness by reduction from set-partition → `docs/analysis/`
 - [ ] Problem model: requests ($p_j$, $s_j$, prefix label), home replica, loads, makespan → `src/routing/`
-- [ ] Routing rules: round-robin, random, least loaded, LPT, pure affinity, bounded-load affinity → `src/routing/`
+- [ ] Routing rules: round-robin, random, least loaded, pure affinity, bounded-load affinity, earliest finish (+ miss penalty k) → `src/routing/`
 - [ ] Exact methods: brute force; DP over reachable loads for $m = 2$ → `src/routing/`
 - [ ] Lower bounds on the optimum (analysis (b)) → `src/routing/`, `docs/analysis/`
 - [ ] Synthetic input generators: request sizes (equal, uniform, heavy-tailed), prefix popularity (even to skewed) → `src/routing/`

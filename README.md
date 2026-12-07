@@ -27,7 +27,7 @@ on identical parallel machines, which is NP-hard.
    setting depend on the cache saving and on how unevenly prefixes are shared?
 3. Do conclusions drawn when all requests are known in advance hold when requests arrive over time?
 
-**Routing rules:** round-robin, random, least loaded, LPT, pure affinity, bounded-load affinity
+**Routing rules:** round-robin, random, least loaded, pure affinity, bounded-load affinity, earliest finish (+ miss penalty k)
 (the modification studied). **Exact methods** (yardstick and test check): brute force, and dynamic
 programming over reachable loads for two replicas.
 
