@@ -16,13 +16,13 @@ experiments confirm what the example suggests.
 | 5 | How we measure | Three yardsticks: brute force (tiny inputs), DP for 2 replicas (pseudo-polynomial), a lower bound (any size; our cache-aware part makes it tight far more often) | three small boxes: what each gives, its cost, its limit | 1:15 |
 | 6 | The rules, built up | Ignore everything → load only → cache only → both: round-robin, least loaded, pure affinity, bounded-load (c), earliest finish (k) | a ladder: one line and one running time per rule | 1:30 |
 | 7 | Why both signals | Least loaded (load only) balances but loses the cache; pure affinity (cache only) keeps every hit but overloads one replica; both 14, best 9, which motivates bounded-load and earliest finish | **running animation**, two routers side by side on the same stream | 1:00 |
-| 8 | One example, every rule | Load-only and cache-only both get 14; bounded-load and earliest finish get 11; the best is 9 | `03_rules_on_example.png` (cut to 4–5 panels) | 1:15 |
+| 8 | How the two rules weigh load against cache | One moment (request p = 6, s = 3; loads home 10, others 6 and 8): bounded-load c = 1.25 compares home with 1.25 × average = 10, stays home; earliest finish k = 1 compares home's lead (4) with k × s = 3, goes to the emptiest (finishes at 12, not 13). Meaning of c, s and k | the two decisions side by side, as bars | 1:15 |
 | 9 | Finding 1: seeing load and cache gets close to the best | Average makespan ÷ exact best over 2,700 small inputs (every combination of settings, including per-prefix and per-request savings): random 2.01, round-robin 1.90, pure affinity 1.64, least loaded 1.60, bounded-load 1.34, earliest finish k = 3 1.18, k = 1 1.10 (lowest in 489 of 540 settings). Worst cases only in the Q&A notes | bars sorted worst to best, rising from 1 = the best | 1:15 |
 | 10 | Finding 2: one knob is not enough | c (a percentage of the average) has a narrow sweet spot; k (a fixed number of savings) is best at scale but too patient on tiny inputs | `03_c_sweep.png` and `03_k_sweep.png`, simplified | 1:30 |
 | 11 | Finding 3: which rule, when | Large inputs: earliest finish k = 3 is 1.04 × the floor, bounded-load 1.23, least loaded 1.43; bounded-load won only 1 of 9 settings (every prefix equally popular, half the work saved) | scoreboard bars + the alpha × skew map | 1:30 |
 | 12 | Limitations and next steps | What the model leaves out, and what would come next | short list (below) | 1:00 |
 | 13 | Takeaways | What a router designer should do with this | three lines | 0:45 |
-|   | Backup | brute-force growth (m^n), DP table, lower bound (cache-aware part), heap version, batching numbers, definitions of c and k | | |
+|   | Backup | brute-force growth (m^n), one example with every rule (14 / 11 / 9), DP table, lower bound (cache-aware part), heap version, batching numbers, definitions of c and k | | |
 
 Total about 15:00. If it runs long, shorten slide 6 (yardsticks) to 1:00.
 

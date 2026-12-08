@@ -94,15 +94,26 @@ edit them here.
 - Right, pure affinity: every request is a hit, but replica 0 gets all the A requests, 14 units.
 - Both finish at 14. The best routing, from brute force, is 9.
 - Each signal on its own fails. The two-signal rules look for the middle ground: stay home while home is not
-  too far ahead.
+  too far ahead. Next: how each of them decides what "too far" means.
 
-## 8. One example, every rule (1:15)
+## 8. How the two rules weigh load against cache (1:15)
 
-- The bold number on each panel is the makespan.
-- Load only and cache only: 14. Bounded-load and earliest finish: 11. Best: 9.
-- Nobody reaches 9. The best routing keeps r1 at home and gives up r3 and r7 instead. That only pays off
-  because of requests that come later, which an arrival-order rule cannot know.
-- Transition: "That is one example. Now 300 of them."
+- Both rules answer one question for every request: stay home and take the hit, or go to the emptiest replica
+  and pay full price?
+- One moment, the same for both: a request with work 6 that saves 3 at home. Home already has 10, the other
+  replicas 6 and 8.
+- Left, bounded-load. It compares home with the average load, here 8. c = 1.25 lets home be up to 25 % above
+  the average: 1.25 × 8 = 10. Home is at 10, exactly at the limit, so the request stays home.
+  - Small c behaves like least loaded, large c like always home. It never looks at how much the request saves.
+- Right, earliest finish. It compares home with the emptiest replica. Home is 4 ahead. With k = 1 it allows a
+  lead of one saving, 3. 4 is more than 3, so the request goes to the emptiest replica.
+  - Check: at home it would finish at 10 + 3 = 13; on the emptiest at 6 + 6 = 12. So with k = 1 the rule
+    simply sends each request where it finishes first.
+  - A larger k values a hit more: every miss adds s to the total work, which every replica later shares. With
+    k = 2 this request would have stayed home.
+- Same situation, opposite decisions: bounded-load asks "is home busy compared with the average?", earliest
+  finish asks "what does this request lose by staying, compared with what it saves?"
+- Transition: "How much does that difference matter? Here is every rule on 2,700 inputs."
 
 ## 9. Seeing load and cache gets close to the best (1:15)
 
