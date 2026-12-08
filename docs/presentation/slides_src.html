@@ -340,29 +340,6 @@
 
 <!-- 5 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
-  <h1>How we judge a routing</h1>
-  <div class="cards">
-    <div class="card">
-      <h2>Brute force</h2>
-      <p class="what">The exact best, by trying everything.</p>
-      <dl><dt>cost</dt><dd>m<sup>n</sup> routings</dd><dt>reach</dt><dd>about 12 requests</dd><dt>use</dt><dd>the true answer on small inputs; tests every other method</dd></dl>
-    </div>
-    <div class="card">
-      <h2>DP, 2 replicas</h2>
-      <p class="what">The exact best, much faster.</p>
-      <dl><dt>idea</dt><dd>for each load on replica 0, the smallest load on replica 1</dd><dt>cost</dt><dd>n × W cells (W = total work): pseudo-polynomial</dd><dt>reach</dt><dd>1,000 requests in about 1 s</dd></dl>
-    </div>
-    <div class="card">
-      <h2>Lower bound</h2>
-      <p class="what">A floor no routing can go below.</p>
-      <dl><dt>idea</dt><dd>the largest of: average load, largest request, and our <b>cache-aware bound</b></dd><dt>cost</dt><dd>about n log n, any size</dd><dt>tight</dt><dd>equals the best on 57 % of small inputs (average alone: 24 %)</dd></dl>
-    </div>
-  </div>
-  <aside class="notes">Three yardsticks. Brute force for ground truth on tiny inputs. The DP keeps one number per possible load of replica 0, so its size is n times the total work: fast when work values are small integers, which is what pseudo-polynomial means. The lower bound is what lets us talk about 1,000 requests: the cache-aware part reasons that a replica's own prefix group, if larger than T, must send work away at full price. Details are in the backup slides.</aside>
-</section>
-
-<!-- 6 ─────────────────────────────────────────────────────────────── -->
-<section class="slide">
   <h1>Large inputs: no exact answer, so a floor</h1>
   <div class="grid2 lb" style="grid-template-columns: 1.3fr 1fr; gap: 56px; align-items: start; flex: none; margin-top: 18px;">
     <div>
@@ -405,7 +382,7 @@
   </div>
 </section>
 
-<!-- 7 ─────────────────────────────────────────────────────────────── -->
+<!-- 6 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <h1>How the floor is computed: the 8-request example</h1>
   <p class="situation-line">Every request costs at least its hit cost <i>p</i> − <i>s</i>: here 4, 3, 3, 3, 2, 2, 2, 2 = <b>21</b> in total, on 3 replicas. Prefix A's requests (hit cost 14) are cached only on replica 0.</p>
@@ -430,7 +407,7 @@
   </div>
 </section>
 
-<!-- 8 ─────────────────────────────────────────────────────────────── -->
+<!-- 7 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <h1>Fast rules, from blind to cache-aware</h1>
   <div class="ladder">
@@ -445,7 +422,7 @@
   <aside class="notes">Each step adds one piece of information. Bounded-load is from consistent hashing with bounded loads (Mirrokni, Thorup, Zadimoghaddam). Earliest finish: send each request where it would finish first; only home and the emptiest replica can win, so it reduces to: go home unless home leads the emptiest replica by more than the saving. k makes a hit worth more, because every miss adds s to the total work. With a heap and a position table, the emptiest replica costs O(1) to read and O(log m) to update.</aside>
 </section>
 
-<!-- 9 ─────────────────────────────────────────────────────────────── -->
+<!-- 8 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <h1>Blind rules: no load, no cache</h1>
   <div class="fill" style="flex-direction:column; justify-content:center;">
@@ -455,7 +432,7 @@
   </div>
 </section>
 
-<!-- 10 ─────────────────────────────────────────────────────────────── -->
+<!-- 9 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <h1>Why a rule must see both load and cache</h1>
   <div class="fill" style="flex-direction:column; justify-content:center;">
@@ -466,7 +443,7 @@
   <aside class="notes">Press → to route the requests on both sides at once; the conclusion appears after the 8th. Same 8 requests, the two one-signal rules from the ladder. Least loaded only sees load, so it ignores where the prefix is cached: misses inflate the total work. Pure affinity only sees the cache, so it never balances: replica 0 gets every A request. Both end at 14 while the best (brute force) is 9. That is why the last two rules weigh both signals: stay home while home is not too far ahead. Next slide: all rules on this example, the two-signal rules reach 11.</aside>
 </section>
 
-<!-- 11 ─────────────────────────────────────────────────────────────── -->
+<!-- 10 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <h1>How the two rules weigh load against cache</h1>
   <!-- Starts with r0-r3 already routed (loads 10, 6, 8, the same under both rules); only r4 is left. -->
@@ -494,7 +471,7 @@
   </div>
 </section>
 
-<!-- 12 ────────────────────────────────────────────────────────────── -->
+<!-- 11 ────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <span class="q-tag">Proposal question 2: can one knob cover the range?</span>
   <h1>Large inputs: what the knob should measure</h1>
@@ -508,7 +485,7 @@
   </div>
 </section>
 
-<!-- 13 ─────────────────────────────────────────────────────────────── -->
+<!-- 12 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <span class="q-tag">Proposal question 1: how far from the best?</span>
   <h1>Seeing load and cache gets close to the best</h1>
@@ -534,7 +511,7 @@
   <aside class="notes"></aside>
 </section>
 
-<!-- 14 ────────────────────────────────────────────────────────────── -->
+<!-- 13 ────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <span class="q-tag">Proposal question 3: requests over time (future work)</span>
   <h1>Limitations and next steps</h1>
@@ -561,7 +538,7 @@
   <aside class="notes">Be upfront. The biggest gap is time: in a real system queues drain, so "load" means work still waiting. The rules keep their shape, but the yardsticks would need rework. Batching is only a hint: it was not in the proposal and needs the online model to be judged fairly. Numbers are in the backup.</aside>
 </section>
 
-<!-- 15 ────────────────────────────────────────────────────────────── -->
+<!-- 14 ────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <h1>What a router should do</h1>
   <ul class="takeaways" style="margin-top:10px">
@@ -574,6 +551,29 @@
 </section>
 
 <!-- Backup slides ─────────────────────────────────────────────────── -->
+<section class="slide">
+  <span class="backup-tag">Backup</span>
+  <h1>How we judge a routing: three yardsticks</h1>
+  <div class="cards">
+    <div class="card">
+      <h2>Brute force</h2>
+      <p class="what">The exact best, by trying everything.</p>
+      <dl><dt>cost</dt><dd>m<sup>n</sup> routings</dd><dt>reach</dt><dd>about 12 requests</dd><dt>use</dt><dd>the true answer on small inputs; tests every other method</dd></dl>
+    </div>
+    <div class="card">
+      <h2>DP, 2 replicas</h2>
+      <p class="what">The exact best, much faster.</p>
+      <dl><dt>idea</dt><dd>for each load on replica 0, the smallest load on replica 1</dd><dt>cost</dt><dd>n × W cells (W = total work): pseudo-polynomial</dd><dt>reach</dt><dd>1,000 requests in about 1 s</dd></dl>
+    </div>
+    <div class="card">
+      <h2>Lower bound</h2>
+      <p class="what">A floor no routing can go below.</p>
+      <dl><dt>idea</dt><dd>the largest of: average load, largest request, and our <b>cache-aware bound</b></dd><dt>cost</dt><dd>about n log n, any size</dd><dt>tight</dt><dd>equals the best on 57 % of small inputs (average alone: 24 %)</dd></dl>
+    </div>
+  </div>
+  <aside class="notes">Three yardsticks. Brute force for ground truth on tiny inputs. The DP keeps one number per possible load of replica 0, so its size is n times the total work: fast when work values are small integers, which is what pseudo-polynomial means. The lower bound is what lets us talk about 1,000 requests: the cache-aware part reasons that a replica's own prefix group, if larger than T, must send work away at full price. Details are in the backup slides.</aside>
+</section>
+
 <section class="slide">
   <span class="backup-tag">Backup</span>
   <h1>Which rule, when: the 9 settings</h1>
@@ -705,7 +705,7 @@
   const MAIN = slides.findIndex(s => s.querySelector(".backup-tag"));   // slides before the backups
   let current = 0;
   // Sections of the talk (slide numbers), shown as short lanes at the top of each slide.
-  const SECTIONS = [["Problem", 2, 4], ["Approach", 5, 11], ["Findings", 12, 13], ["Close", 14, 15]];
+  const SECTIONS = [["Problem", 2, 4], ["Approach", 5, 10], ["Findings", 11, 12], ["Close", 13, 14]];
   const tracker = document.getElementById("tracker");
   tracker.innerHTML = SECTIONS.map(([name]) => `<span>${name}</span>`).join("");
   function track() {
