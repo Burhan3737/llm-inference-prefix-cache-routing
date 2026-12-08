@@ -13,7 +13,7 @@ writes the copy to hand in, `submission/<course>_<name>_<ID>_slides.html` and `.
 foot of every slide and the student ID on the title slide. Both are rebuilt on every run and are not committed.
 
 - → / Space: next slide · ←: back · Home / End: first / last main slide
-- Slides 2, 8, 9 and 10 (routing animations): → routes the next request; after the 8th, → moves on.
+- Slides 2, 9, 10 and 11 (routing animations): → routes the next request; after the 8th, → moves on.
   P = play / pause, R = restart, or use the buttons under the animation. Coming back with ← shows it finished.
 - N: speaker notes · F11: full screen
 - Ctrl+P: one slide per page (animations print as their last frame)

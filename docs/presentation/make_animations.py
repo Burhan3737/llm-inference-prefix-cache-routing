@@ -3,9 +3,9 @@
 Run from the repository root:   .venv/Scripts/python docs/presentation/make_animations.py
 Writes to docs/presentation/figures/:
   routing.gif   one router (earliest finish) on the 8-request example      -> slide 2 (motivation)
-  blind.gif     round-robin vs random (one fixed draw) on the same requests -> slide 8 (blind rules)
-  conflict.gif  least loaded vs pure affinity on the same requests, side by side -> slide 9 (why both signals)
-  split.gif     bounded-load vs earliest finish on five requests that split them -> slide 10 (the two rules)
+  blind.gif     round-robin vs random (one fixed draw) on the same requests -> slide 9 (blind rules)
+  conflict.gif  least loaded vs pure affinity on the same requests, side by side -> slide 10 (why both signals)
+  split.gif     bounded-load vs earliest finish on five requests that split them -> slide 11 (the two rules)
   plus a PNG of each animation's last frame (for a PDF copy of the slides).
 """
 from pathlib import Path

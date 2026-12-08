@@ -82,9 +82,32 @@ edit them here.
 - And the floor is usually tight: on small inputs it equals the best 57 % of the time (the average alone only
   24 %), and on 2 replicas, where the DP still gives the exact best at 1,000 requests, it matched it on all
   9 inputs.
+- Transition: "Here is how the floor is computed, on the example from slide 2."
+
+## 7. How the floor is computed: the 8-request example (1:15)
+
+- Same 8 requests as slide 2, 3 replicas. The best routing, from brute force, finishes at 9.
+- Start from the cheapest a request can ever be: its hit cost, p − s, when it runs on its home replica.
+  Added up: 4 + 3 + 3 + 3 + 2 + 2 + 2 + 2 = 21.
+- Bound 1, the average: 21 units of work shared by 3 replicas. Even perfectly balanced, some replica gets at
+  least 21 ÷ 3 = 7.
+- Bound 2, the largest request: a request is never split, so the replica that runs the biggest one (4) works
+  at least 4.
+- Bound 3, ours, the cache-aware bound. Prefix A is the problem: its five requests have hit cost 14, and only
+  replica 0 has A cached.
+  - Say everything finishes by time T. Replica 0 can do at most T of A's 14. The rest, 14 − T, must run on
+    another replica, where it is a miss and pays full price: it costs its saving extra. Here every request
+    saves half its work, so its saving equals its hit cost: each moved unit costs 1 extra.
+  - So the total work is at least 21 + (14 − T), and it must fit in 3 replicas of size T, room 3 × T.
+  - T = 7: 28 of work, room 21: does not fit. T = 8: 27 against 24: no. T = 9: 26 against 27: fits.
+  - So no routing can finish before 9.
+- The floor is the largest of the three: 9, exactly the best. The average alone would have said 7.
+- On large inputs the same test is run by the computer: binary search tries values of T until it finds the
+  smallest that fits. When requests save different shares, the ones that lose the least by moving are moved
+  first, so the floor stays safe.
 - Transition: "Now the rules we are measuring."
 
-## 7. Fast rules, from blind to cache-aware (1:30)
+## 8. Fast rules, from blind to cache-aware (1:30)
 
 - Read the ladder top to bottom: each rule sees one more thing.
 - Round-robin and random see nothing. Least loaded sees only load: Graham's list scheduling. Pure affinity sees
@@ -106,7 +129,7 @@ edit them here.
 - LPT is left out: it sorts largest first, which needs requests that have not arrived yet.
 - Transition: "First, what happens with no information at all?"
 
-## 8. Blind rules: no load, no cache (0:45)
+## 9. Blind rules: no load, no cache (0:45)
 
 - Same 8 requests as slide 2, two rules that look at nothing. The number above each waiting request is its full cost.
 - Press → to route both sides at once.
@@ -118,7 +141,7 @@ edit them here.
 - The best routing is 9. Seeing nothing costs both balance and cache hits.
 - Transition: "What if a rule sees one signal: only load, or only the cache?"
 
-## 9. Why a rule must see both load and cache (1:00)
+## 10. Why a rule must see both load and cache (1:00)
 
 - Press → to route both sides at once.
 - Left, least loaded: perfectly balanced, but only 2 of 8 hits. Six requests pay full price, so there is more
@@ -128,7 +151,7 @@ edit them here.
 - Each signal on its own fails. The two-signal rules look for the middle ground: stay home while home is not
   too far ahead. Next: how each of them decides what "too far" means.
 
-## 10. How the two rules weigh load against cache (1:30)
+## 11. How the two rules weigh load against cache (1:30)
 
 - Both rules answer one question for every request: stay home and take the hit, or go to the emptiest replica
   and pay full price?
@@ -151,7 +174,7 @@ edit them here.
   be 6, and r4 would have stayed home too.
 - Transition: "Both rules have a knob. What should it measure, and which rule wins on large inputs?"
 
-## 11. Large inputs: what the knob should measure (1:30)
+## 12. Large inputs: what the knob should measure (1:30)
 
 - Proposal question 2: can one knob cover the whole range? Large inputs: 1,000 requests on 4 replicas,
   divided by the floor.
@@ -169,7 +192,7 @@ edit them here.
   88 % hits; least loaded 1.43. More hits is not the same as a smaller makespan.
 - Transition: "And over every kind of small input, against the exact best?"
 
-## 12. Seeing load and cache gets close to the best (1:15)
+## 13. Seeing load and cache gets close to the best (1:15)
 
 - Proposal question 1: how far from the best are the rules?
 - The inputs, listed on the right. Every combination of:
@@ -191,7 +214,7 @@ edit them here.
   in about 24.
 - Transition: "What does this leave out, and what comes next?"
 
-## 13. Limitations and next steps (1:00)
+## 14. Limitations and next steps (1:00)
 
 - Be upfront. The biggest gap is time: in a real system queues drain, so load means work still waiting.
 - One fixed home per prefix. Every hit saves the same share of its work. Synthetic inputs, not a real trace.
@@ -206,7 +229,7 @@ edit them here.
   load would fit every size.
 - Then a proof of a worst-case bound, and batching, which helped when each replica got only a few requests at a time.
 
-## 14. What a router should do (0:45)
+## 15. What a router should do (0:45)
 
 - Three things to remember.
 - Price the cache in: cache-blind rules averaged 1.6 to 2 times the best; earliest finish 1.10.
