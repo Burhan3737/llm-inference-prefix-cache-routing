@@ -74,6 +74,14 @@ edit them here.
     otherwise least loaded.
   - Earliest finish, the rule we propose: go home unless home is ahead of the emptiest replica by more than k
     savings. Only home and the emptiest replica can ever finish first, so that is the whole rule.
+- The symbols, in plain words:
+  - c: how far above the average load home is allowed to be. Average = all work sent so far ÷ m. With
+    c = 1.25, home may carry up to 25 % more than the average before requests are sent elsewhere.
+  - s: the work this request saves if it runs on its home replica (s = floor(share × p)).
+  - k: how many of those savings home may be ahead of the emptiest replica. With k = 1, the request goes home
+    exactly when it would still finish there no later than on the emptiest replica: home finishes at
+    load(home) + p − s, the emptiest at min load + p. A larger k values a hit more, because every miss adds s
+    to the total work.
 - All decide one request at a time, in arrival order. With a heap, earliest finish runs in O(n log m).
 - LPT is left out: it sorts largest first, which needs requests that have not arrived yet.
 - Transition: "Why do we need rules that see both?"

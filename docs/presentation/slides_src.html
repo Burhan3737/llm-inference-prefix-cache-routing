@@ -96,6 +96,7 @@
 
   /* Rules ladder: what each rule looks at, then what it does. */
   .ladder { display: flex; flex-direction: column; gap: 12px; }
+  .ladder .term { display: block; margin-top: 4px; font-size: 19px; line-height: 1.35; color: var(--ink2); font-weight: 400; }
   .rung { display: grid; grid-template-columns: 300px 150px 1fr 190px; align-items: center; gap: 22px; padding: 21px 24px; border-radius: 8px; background: var(--soft); }
   .rung.head { background: none; padding-top: 0; padding-bottom: 0; font-size: 17px; color: var(--ink3); }
   .rung .name { font-family: var(--display); font-size: 29px; font-weight: 600; }
@@ -343,8 +344,8 @@
     <div class="rung"><div class="name">Round-robin, random</div><div class="sees2"><i class="dot"></i><i class="dot"></i></div><div class="rule">the next replica in turn, or a random one</div><div class="time">O(n)</div></div>
     <div class="rung"><div class="name">Least loaded</div><div class="sees2"><i class="dot on"></i><i class="dot"></i></div><div class="rule">the replica with the least work so far (Graham)</div><div class="time">O(n·m)</div></div>
     <div class="rung"><div class="name">Pure affinity</div><div class="sees2"><i class="dot"></i><i class="dot on"></i></div><div class="rule">always the home replica</div><div class="time">O(n)</div></div>
-    <div class="rung studied"><div class="name bla">Bounded-load (c)</div><div class="sees2"><i class="dot on"></i><i class="dot on"></i></div><div class="rule">home if load(home) ≤ <b>c × average</b>, else least loaded</div><div class="time">O(n·m)</div></div>
-    <div class="rung mine"><div class="name ours">Earliest finish (k)</div><div class="sees2"><i class="dot on"></i><i class="dot on"></i></div><div class="rule">home if load(home) − min load ≤ <b>k × s</b>, else least loaded</div><div class="time">O(n log m)<br>with a heap</div></div>
+    <div class="rung studied"><div class="name bla">Bounded-load (c)</div><div class="sees2"><i class="dot on"></i><i class="dot on"></i></div><div class="rule">home if load(home) ≤ <b>c × average</b>, else least loaded<span class="term">c: how far above the average load home may go (c = 1.25: up to 25 % above)</span></div><div class="time">O(n·m)</div></div>
+    <div class="rung mine"><div class="name ours">Earliest finish (k)</div><div class="sees2"><i class="dot on"></i><i class="dot on"></i></div><div class="rule">home if load(home) − min load ≤ <b>k × s</b>, else least loaded<span class="term">s: work saved at home · k: allowed lead over the emptiest, in savings</span></div><div class="time">O(n log m)<br>with a heap</div></div>
   </div>
   <p class="caption">All decide one request at a time, in arrival order. LPT (sort largest first) is left out: it needs requests that have not arrived yet.</p>
   <aside class="notes">Each step adds one piece of information. Bounded-load is from consistent hashing with bounded loads (Mirrokni, Thorup, Zadimoghaddam). Earliest finish: send each request where it would finish first; only home and the emptiest replica can win, so it reduces to: go home unless home leads the emptiest replica by more than the saving. k makes a hit worth more, because every miss adds s to the total work. With a heap and a position table, the emptiest replica costs O(1) to read and O(log m) to update.</aside>
