@@ -108,30 +108,32 @@ fig.tight_layout(w_pad=2.0)
 save(fig, "example_rules.png")
 
 # ---------------------------------------------------------------------------------------------
-# 2. Worst ratio to the best answer, with and without a cache (slide 9)
-#    Notebook section "Checks": 300 random small inputs, worst makespan / optimum.
+# 2. Average and worst ratio to the best answer, with a cache (slide 9)
+#    Notebook section "Checks": 300 random small inputs (221 with a cache), makespan / optimum.
+#    (rule, average with a cache, worst with a cache), sorted by the average.
 # ---------------------------------------------------------------------------------------------
-WORST = [("round-robin", 1.89, 10.00), ("random", 2.18, 8.50), ("least loaded", 1.42, 10.00),
-         ("pure affinity", 3.31, 3.57), ("bounded-load", 1.47, 7.33), ("earliest finish", 1.42, 2.00)]
-fig, ax = plt.subplots(figsize=(8.6, 5.0))
-ys = range(len(WORST))
-for y, (name, no_cache, cache) in zip(ys, WORST):
-    ours = name == "earliest finish"
-    ax.barh(y + 0.19, no_cache, height=0.36, color="#d5dae1")
-    ax.barh(y - 0.19, cache, height=0.36, color=OURS if ours else PURPLE)
-    ax.text(no_cache + 0.12, y + 0.19, f"{no_cache:.2f} ×", va="center", fontsize=11, color=INK_2)
-    ax.text(cache + 0.12, y - 0.19, f"{cache:.1f} ×", va="center", fontsize=12, color=INK, weight="bold")
-ax.set_yticks(list(ys), [w[0] for w in WORST])
+RATIOS = [("earliest finish (k = 1)", 1.08, 2.00), ("bounded-load (c = 1.25)", 1.43, 7.33), ("pure affinity", 1.48, 3.57),
+          ("least loaded", 1.69, 10.00), ("round-robin", 1.95, 10.00), ("random", 2.12, 8.50)]
+fig, ax = plt.subplots(figsize=(7.4, 4.6))
+for y, (name, avg, worst) in enumerate(RATIOS):
+    color = OURS if name.startswith("earliest") else (PURPLE if name.startswith("bounded") else "#7b8594")
+    ax.plot([avg, worst], [y, y], color=color, lw=2, alpha=0.35, solid_capstyle="round")       # the spread
+    ax.scatter(avg, y, s=190, color=color, zorder=3)                                            # average: filled
+    ax.scatter(worst, y, s=190, facecolor="white", edgecolor=color, linewidth=2.2, zorder=3)   # worst: hollow
+    ax.text(avg - 0.04, y - 0.3, f"{avg:.2f}", ha="left", fontsize=15, color=INK, weight="bold")
+    ax.text(worst + 0.28, y, f"{worst:.1f}", ha="left", va="center", fontsize=15, color=INK_2)
+ax.set_yticks(range(len(RATIOS)), [r[0] for r in RATIOS], fontsize=16)
+ax.tick_params(axis="x", labelsize=15)
 ax.invert_yaxis()
 ax.axvline(1, color=INK, lw=1)
-ax.text(1.05, -0.75, "1 × = the best possible", color=INK_2, fontsize=11, va="center")
-ax.set_ylim(len(WORST) - 0.5, -1.1)
-ax.set_xlim(0, 11.5)
-ax.set_xlabel("worst makespan ÷ best possible (300 small inputs)")
+ax.text(1.08, len(RATIOS) - 0.35, "1 = the best possible", color=INK_2, fontsize=13, va="center")
+ax.set_xlim(0.6, 11.4); ax.set_ylim(len(RATIOS) - 0.1, -0.75)
+ax.set_xlabel("makespan ÷ best possible (221 small inputs with a cache)", fontsize=14)
 ax.grid(axis="x", color=GRID, lw=0.6); ax.set_axisbelow(True)
-from matplotlib.patches import Patch
-ax.legend(handles=[Patch(color="#d5dae1", label="no cache (saving 0)"), Patch(color=PURPLE, label="with a cache")],
-          frameon=False, loc="lower right")
+from matplotlib.lines import Line2D
+ax.legend(handles=[Line2D([], [], marker="o", ls="", ms=11, color="#7b8594", label="average"),
+                   Line2D([], [], marker="o", ls="", ms=11, mfc="white", mec="#7b8594", mew=2, label="worst seen")],
+          frameon=False, loc="upper right", fontsize=15)
 save(fig, "worst_ratio.png")
 
 # ---------------------------------------------------------------------------------------------

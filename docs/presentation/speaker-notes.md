@@ -96,14 +96,23 @@ edit them here.
   because of requests that come later, which an arrival-order rule cannot know.
 - Transition: "That is one example. Now 300 of them."
 
-## 9. A cache breaks the classic guarantees (1:00)
+## 9. Average and worst case, with a cache (1:15)
 
 - Proposal question 1: how far from the best can a rule be?
-- 300 random small inputs, each compared with the exact best. We report the worst ratio seen.
-- Without a cache, least loaded is proven within 2 − 1/m of the best (Graham, 1966).
-- With a cache, cache-blind rules reached 10 times the best. With 90 % saved, the best routing pays a tenth of
-  the work; a rule that ignores the cache can pay all of it.
-- Earliest finish never went past 2 times. That is observed, not proved.
+- 300 random small inputs; on the 221 with a cache, each rule's makespan is divided by the exact best from
+  brute force. 1 means it found the best.
+- Read each row: the filled dot is the average over all inputs, the hollow dot the single worst input.
+- Average: earliest finish is 1.08, almost always the best. Bounded-load is second at 1.43, just ahead of pure
+  affinity at 1.48. The cache-blind rules are worst on average.
+- Worst case: the order between bounded-load and pure affinity flips. Pure affinity never gives up a saving,
+  so it can only lose through imbalance: 3.6. Bounded-load, when home is above c times the average, falls back
+  to least loaded, which ignores the cache, so it can throw away a 90 % saving to fix a small imbalance: 7.3.
+- The smallest case: two A requests, work 10, saving 9, two replicas. The best keeps both home: 2. Bounded-load
+  sees home at 1 against an average of 0.5, so it sends the second one away at full price: 10, five times worse.
+- Without a cache, least loaded is proven within 2 − 1/m of the best (Graham, 1966); we saw at most 1.42. With a
+  cache, cache-blind rules reached 10: with 90 % saved, the best pays a tenth of the work, they can pay all of it.
+- Earliest finish is the only rule that is best on average and safe in the worst case: never past 2. That is
+  observed, not proved.
 - Transition: "Both two-signal rules have a knob. What should it measure?"
 
 ## 10. One knob, but what should it measure? (1:30)

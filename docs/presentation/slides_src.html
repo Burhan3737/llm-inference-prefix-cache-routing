@@ -374,21 +374,16 @@
 <!-- 9 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <span class="q-tag">Proposal question 1: how far from the best?</span>
-  <h1>A cache breaks the classic guarantees</h1>
-  <div class="grid-wide" style="grid-template-columns: 1.45fr 1fr;">
-    <img src="{{img:figures/worst_ratio.png}}" alt="Worst ratio to the best, with and without a cache">
-    <div>
-      <div class="stats">
-        <div><span class="big">10 ×</span><span class="lab">worst seen for cache-blind rules</span></div>
-        <div><span class="big ours">2 ×</span><span class="lab">worst seen for earliest finish (not yet proved)</span></div>
-      </div>
-      <ul class="points small">
-        <li>Without a cache, least loaded is <b>proven</b> within 2&nbsp;−&nbsp;1/m of the best (Graham, 1966).</li>
-        <li>With a cache, the best routing can get a 90 % discount that a cache-blind rule never gets.</li>
-      </ul>
-    </div>
+  <h1>Average and worst case, with a cache</h1>
+  <div class="grid-wide" style="grid-template-columns: 1.75fr 1fr; gap: 40px;">
+    <img style="width:100%; max-height:none" src="{{img:figures/worst_ratio.png}}" alt="Average and worst ratio to the best, per rule, with a cache">
+    <ul class="points mid">
+      <li><b>Average:</b> earliest finish 1.08, bounded-load 1.43, pure affinity 1.48.</li>
+      <li><b>Worst:</b> bounded-load 7.3. A busy home sends it to least loaded, which drops the saving.</li>
+      <li><b>Classic bound breaks:</b> Graham's 2&nbsp;−&nbsp;1/m holds only without a cache; cache-blind rules reach 10.</li>
+    </ul>
   </div>
-  <aside class="notes">300 random small inputs, worst ratio to the exact best. Grey bars: savings set to zero, the textbook setting, where least loaded stays well inside its guarantee. Purple: with a cache. 10 times comes from alpha = 0.9: the optimum pays 10 % of the work, a cache-blind rule can pay all of it. A guarantee for least loaded with a cache is (2 − 1/m) / (1 − alpha). Earliest finish prices the cache, so it never gives up a big saving for a small gain.</aside>
+  <aside class="notes"></aside>
 </section>
 
 <!-- 10 ────────────────────────────────────────────────────────────── -->
