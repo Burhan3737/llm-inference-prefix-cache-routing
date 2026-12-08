@@ -58,6 +58,8 @@
   b { font-weight: 700; }
   .muted { color: var(--ink2); }
   .small, .small li { font-size: 22px; }
+  .mid li { font-size: 24px; line-height: 1.42; margin-bottom: 22px; }
+  .mid li b { font-family: var(--display); font-weight: 600; font-size: 26px; }
   .mono { font-family: var(--mono); }
   .ours { color: var(--ours); } .bla { color: var(--bla); }
   img { display: block; max-width: 100%; }
@@ -223,19 +225,19 @@
 
 <!-- 2 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
-  <h1>LLM services repeat themselves</h1>
-  <div class="grid-wide" style="grid-template-columns: 0.7fr 1.4fr; gap:40px;">
-    <ul class="points">
-      <li>A service runs several copies of one model: <b>replicas</b>.</li>
-      <li>Many requests start with the <b>same long prefix</b>, such as the product's system prompt.</li>
-      <li>A replica that has processed a prefix <b>keeps it in its cache</b> and skips that work next time.</li>
+  <h1>Where a request goes decides what it costs</h1>
+  <div class="grid-wide" style="grid-template-columns: 0.82fr 1.3fr; gap:44px;">
+    <ul class="points mid">
+      <li><b>Repeated prompts.</b> Requests to an LLM service often start with the same long text: a system prompt, few-shot examples, earlier turns of a chat. Before answering, the model must process (prefill) the whole prompt, and that compute grows with its length.</li>
+      <li><b>A cache on each replica.</b> The service runs <i>m</i> copies of the model. Each keeps the prefixes it has already processed (its KV cache), so a request whose prefix is cached there skips that work: it costs <i>p</i> − <i>s</i> instead of <i>p</i>.</li>
+      <li><b>The router decides.</b> Each request is sent to one replica as it arrives. The replica holding its prefix is cheaper but may be the busiest. This project studies that routing choice, not the cache itself.</li>
     </ul>
     <div>
       <div class="anim" data-panels="ef" role="img" aria-label="Requests arriving and being routed to three replicas"></div>
       <img class="print-only" src="{{img:figures/routing_final.png}}" alt="">
     </div>
   </div>
-  <aside class="notes">Press → to route the next request (Play runs them all; after the 8th, → moves on). Each request has a prefix (colour). Replica 0 caches A, 1 caches B, 2 caches C. Sending an A request to replica 0 is a hit: the block shrinks. Sending it elsewhere is a miss: full price. The router decides where each request goes, one at a time, in arrival order.</aside>
+  <aside class="notes">About 1:15. The cost of a request is mostly processing its prompt. Many prompts share a long beginning (the product's system prompt, few-shot examples, the chat so far). A replica that has processed that beginning keeps it (KV cache) and can skip it next time, but only on that replica. So the router's choice changes the work itself, not just where it waits. Animation: press → to route each request (P plays them all). Colour = prefix; replica 0 caches A, 1 caches B, 2 caches C. A hit shrinks the block (pays p − s); a miss pays the full p. This router is earliest finish, one of the rules compared later. We take the caches as given and study only where to send each request.</aside>
 </section>
 
 <!-- 3 ─────────────────────────────────────────────────────────────── -->
