@@ -6,6 +6,8 @@ findings.
 ## Open
 
 `slides.html` is the whole deck in one file (all images embedded). Open it in a browser.
+`slides.pdf` is the printed copy to hand in: one slide per page, animations as their last frame, backups at the end,
+no speaker notes. Re-print it from `slides.html` (Ctrl+P, Save as PDF, landscape, no headers) after any change.
 
 - → / Space: next slide · ←: back · Home / End: first / last main slide
 - Slides 2, 8, 9 and 10 (routing animations): → routes the next request; after the 8th, → moves on.
