@@ -57,15 +57,11 @@
   .lb-list dt { font-weight: 700; color: var(--ink); }
   .lb-list dd { margin: 0; color: var(--ink); }
 
-  /* Slide 8: the two rules side by side, on one shared situation. */
-  .situation { font-size: 22px; color: var(--ink2); margin: -8px 0 18px; }
-  .two-rules { align-items: start; gap: 48px; flex: none; margin-top: 30px; }
-  .rule-card { border-top: 6px solid var(--bla); padding-top: 14px; }
+  /* Slide 9: the two rules on the same requests; their rule lines under the panels. */
+  .two-rules { align-items: start; gap: 48px; flex: none; margin-top: 10px; }
+  .rule-card { border-top: 5px solid var(--bla); padding-top: 10px; }
   .rule-card.rc-ef { border-top-color: var(--ours); }
-  .rule-card h2 { font: 600 30px/1.2 var(--display); margin: 0 0 6px; }
-  .rule-card.rc-bla h2 { color: var(--bla); } .rule-card.rc-ef h2 { color: var(--ours); }
   .rule-line { font-size: 22px; margin: 0 0 4px; }
-  .verdict { font-size: 22px; margin: 2px 0 10px; }
   .meaning { font-size: 19px; line-height: 1.4; color: var(--ink2); margin: 0; }
 
   /* Headline numbers (slide 9). */
@@ -426,68 +422,19 @@
 <!-- 9 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <h1>How the two rules weigh load against cache</h1>
-  <p class="situation">Same moment for both: a request with work <i>p</i> = 6 that saves <i>s</i> = 3 on its home replica. Loads so far: home 10, the others 6 and 8.</p>
+  <div class="anim" data-panels="bla,ef1" role="img" aria-label="Bounded-load and earliest finish on the same five requests"></div>
+  <img class="print-only" src="{{img:figures/split_final.png}}" alt="">
   <div class="grid2 two-rules">
     <div class="rule-card rc-bla">
-      <h2>Bounded-load, <i>c</i> = 1.25</h2>
       <p class="rule-line">home if load(home) ≤ <b><i>c</i> × average</b></p>
-      <!-- Loads now, with the average (8) and the limit c × average (10). 30 px per unit of work. -->
-      <svg viewBox="0 0 620 230" width="620" height="230" aria-label="Bounded-load: home is at the limit of 1.25 times the average, so it stays home">
-        <g font-family="Segoe UI, system-ui, sans-serif" font-size="19">
-          <text x="0" y="74" fill="#15171c" font-weight="700">home</text>
-          <text x="0" y="128" fill="#5b6370">replica 1</text>
-          <text x="0" y="182" fill="#5b6370">replica 2</text>
-          <rect x="110" y="50" width="300" height="36" rx="4" fill="#257de0"/>
-          <rect x="110" y="104" width="180" height="36" rx="4" fill="#c9cfd8"/>
-          <rect x="110" y="158" width="240" height="36" rx="4" fill="#c9cfd8"/>
-          <text x="398" y="75" fill="#fff" font-weight="700" text-anchor="end">10</text>
-          <text x="278" y="129" fill="#15171c" text-anchor="end">6</text>
-          <text x="338" y="183" fill="#15171c" text-anchor="end">8</text>
-          <line x1="350" y1="30" x2="350" y2="208" stroke="#5b6370" stroke-width="2" stroke-dasharray="6 5"/>
-          <text x="346" y="22" fill="#5b6370" text-anchor="end">average 8</text>
-          <line x1="410" y1="30" x2="410" y2="208" stroke="#6a4ce2" stroke-width="3"/>
-          <text x="416" y="22" fill="#6a4ce2" font-weight="700">1.25 × 8 = 10</text>
-        </g>
-      </svg>
-      <p class="verdict">10 ≤ 10, so it <b>stays home</b>: a hit.</p>
-      <p class="meaning"><i>c</i>: how far above the average home may go. Small <i>c</i> acts like least loaded, large <i>c</i> like always home. It never looks at <i>s</i>.</p>
+      <p class="meaning"><i>c</i>: how far above the average home may go. It never looks at the saving <i>s</i>.</p>
     </div>
     <div class="rule-card rc-ef">
-      <h2>Earliest finish, <i>k</i> = 1</h2>
       <p class="rule-line">home if load(home) − min load ≤ <b><i>k</i> × <i>s</i></b></p>
-      <!-- Where the request would finish: home 10 + 3 (hit) against the emptiest 6 + 6 (miss). -->
-      <svg viewBox="0 0 620 230" width="620" height="230" aria-label="Earliest finish: home is 4 ahead, more than one saving of 3, so the request goes to the emptiest replica">
-        <defs>
-          <pattern id="miss-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="10" height="10" fill="#fff"/><line x1="0" y1="0" x2="0" y2="10" stroke="#257de0" stroke-width="3"/>
-          </pattern>
-        </defs>
-        <g font-family="Segoe UI, system-ui, sans-serif" font-size="19">
-          <text x="0" y="74" fill="#15171c" font-weight="700">home</text>
-          <text x="0" y="128" fill="#15171c" font-weight="700">emptiest</text>
-          <rect x="110" y="50" width="300" height="36" rx="4" fill="#c9cfd8"/>
-          <rect x="412" y="50" width="88" height="36" rx="4" fill="#257de0"/>
-          <rect x="110" y="104" width="180" height="36" rx="4" fill="#c9cfd8"/>
-          <rect x="292" y="104" width="178" height="36" rx="4" fill="url(#miss-hatch)" stroke="#257de0" stroke-width="2"/>
-          <text x="398" y="75" fill="#15171c" text-anchor="end">10</text>
-          <text x="456" y="75" fill="#fff" font-weight="700" text-anchor="middle">+3</text>
-          <text x="278" y="129" fill="#15171c" text-anchor="end">6</text>
-          <rect x="362" y="111" width="38" height="22" fill="#fff"/><text x="381" y="129" fill="#15171c" font-weight="700" text-anchor="middle">+6</text>
-          <text x="512" y="75" fill="#15171c" font-weight="700">13</text>
-          <text x="482" y="129" fill="#008f74" font-weight="700">12</text>
-          <!-- The lead: home's load minus the emptiest load, against k x s. -->
-          <line x1="290" y1="168" x2="410" y2="168" stroke="#15171c" stroke-width="2"/>
-          <line x1="290" y1="160" x2="290" y2="176" stroke="#15171c" stroke-width="2"/>
-          <line x1="410" y1="160" x2="410" y2="176" stroke="#15171c" stroke-width="2"/>
-          <text x="350" y="200" fill="#15171c" text-anchor="middle">lead 4</text>
-          <line x1="290" y1="216" x2="380" y2="216" stroke="#008f74" stroke-width="3"/>
-          <text x="392" y="222" fill="#008f74" font-weight="700">k × s = 3</text>
-        </g>
-      </svg>
-      <p class="verdict">4 &gt; 3, so it <b>goes to the emptiest</b>: it finishes at 12, not 13.</p>
-      <p class="meaning"><i>s</i>: work saved at home. <i>k</i>: how many savings home may be ahead. <i>k</i> = 1 means "where it finishes first"; larger <i>k</i> values a hit more.</p>
+      <p class="meaning"><i>s</i>: work saved at home. <i>k</i>: how many savings home may be ahead.</p>
     </div>
   </div>
+  <p class="caption reveal">r4 finds loads 10, 6, 8. <b class="bla">Bounded-load:</b> 10 ≤ 1.25 × 8, so home: ends at 13. <b class="ours">Earliest finish:</b> home leads by 4 &gt; 1 × 3, so replica 1: ends at 12.</p>
 </section>
 
 <!-- 10 ─────────────────────────────────────────────────────────────── -->

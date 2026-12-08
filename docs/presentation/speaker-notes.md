@@ -116,24 +116,24 @@ edit them here.
 - Each signal on its own fails. The two-signal rules look for the middle ground: stay home while home is not
   too far ahead. Next: how each of them decides what "too far" means.
 
-## 9. How the two rules weigh load against cache (1:15)
+## 9. How the two rules weigh load against cache (1:30)
 
 - Both rules answer one question for every request: stay home and take the hit, or go to the emptiest replica
-  and pay full price?
-- One moment, the same for both: a request with work 6 that saves 3 at home. Home already has 10, the other
-  replicas 6 and 8.
+  and pay full price? Same five requests on both sides; the number above each waiting request is its full cost.
+- Press → four times: r0 to r3 all go home on both sides, and the loads reach 10, 6 and 8.
+- Now r4: prefix A, full cost 6, it saves 3 at home. Same moment, same loads, for both rules.
 - Left, bounded-load. It compares home with the average load, here 8. c = 1.25 lets home be up to 25 % above
-  the average: 1.25 × 8 = 10. Home is at 10, exactly at the limit, so the request stays home.
-  - Small c behaves like least loaded, large c like always home. It never looks at how much the request saves.
-- Right, earliest finish. It compares home with the emptiest replica. Home is 4 ahead. With k = 1 it allows a
-  lead of one saving, 3. 4 is more than 3, so the request goes to the emptiest replica.
-  - Check: at home it would finish at 10 + 3 = 13; on the emptiest at 6 + 6 = 12. So with k = 1 the rule
-    simply sends each request where it finishes first.
-  - A larger k values a hit more: every miss adds s to the total work, which every replica later shares. With
-    k = 2 this request would have stayed home.
-- Same situation, opposite decisions: bounded-load asks "is home busy compared with the average?", earliest
-  finish asks "what does this request lose by staying, compared with what it saves?"
-- Transition: "How much does that difference matter? Here is every rule on 2,700 inputs."
+  the average: 1.25 × 8 = 10. Home is at 10, exactly at the limit, so r4 stays home: replica 0 ends at 13.
+  - Small c behaves like least loaded, large c like always home. It never looks at how much r4 saves.
+- Right, earliest finish. It compares home with the emptiest replica: home is 4 ahead. With k = 1 it allows a
+  lead of one saving, 3. 4 is more than 3, so r4 goes to replica 1 at full price: it ends at 12.
+  - Check: at home r4 would finish at 10 + 3 = 13; on replica 1 at 6 + 6 = 12. With k = 1 the rule simply
+    sends each request where it finishes first.
+  - A larger k values a hit more: every miss adds s to the total work. With k = 2, r4 would have stayed home.
+- Result: bounded-load keeps every hit (5 of 5) but its busiest replica is 13; earliest finish gives up one hit
+  and ends at 12. Bounded-load asks "is home busy compared with the average?"; earliest finish asks "what does
+  this request lose by staying, against what it saves?"
+- Transition: "Both rules have a knob. What should it measure, and which rule wins on large inputs?"
 
 ## 10. Seeing load and cache gets close to the best (1:15)
 

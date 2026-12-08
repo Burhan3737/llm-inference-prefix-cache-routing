@@ -3,7 +3,8 @@
 Run from the repository root:   .venv/Scripts/python docs/presentation/make_animations.py
 Writes to docs/presentation/figures/:
   routing.gif   one router (earliest finish) on the 8-request example      -> slide 2 (motivation)
-  conflict.gif  least loaded vs pure affinity on the same requests, side by side -> slide 7 (why both signals)
+  conflict.gif  least loaded vs pure affinity on the same requests, side by side -> slide 8 (why both signals)
+  split.gif     bounded-load vs earliest finish on five requests that split them -> slide 9 (the two rules)
   plus a PNG of each animation's last frame (for a PDF copy of the slides).
 """
 from pathlib import Path
@@ -23,7 +24,10 @@ INK, INK_2, GRID = "#191919", "#666666", "#e7e7e7"
 plt.rcParams.update({"font.size": 12, "font.family": ["Segoe UI", "DejaVu Sans"]})
 
 # The 8-request example used throughout the talk: (prefix, work p, saving s), in arrival order.
-REQUESTS = [("A", 8, 4), ("A", 6, 3), ("B", 6, 3), ("A", 6, 3), ("C", 4, 2), ("A", 4, 2), ("B", 4, 2), ("A", 4, 2)]
+EXAMPLE = [("A", 8, 4), ("A", 6, 3), ("B", 6, 3), ("A", 6, 3), ("C", 4, 2), ("A", 4, 2), ("B", 4, 2), ("A", 4, 2)]
+# Five requests that bring the loads to 10, 6, 8 under both two-signal rules; then r4 splits them.
+SPLIT = [("A", 8, 4), ("B", 12, 6), ("C", 16, 8), ("A", 12, 6), ("A", 6, 3)]
+REQUESTS = EXAMPLE                                      # the request list being drawn (set by animate)
 HOME = {"A": 0, "B": 1, "C": 2}                       # which replica has each prefix cached
 M = 3                                                   # number of replicas
 
@@ -42,6 +46,11 @@ def least_loaded(j, loads):
 
 def pure_affinity(j, loads):
     return HOME[REQUESTS[j][0]]                         # always the home replica
+
+
+def bounded_load(j, loads, c=1.25):
+    h = HOME[REQUESTS[j][0]]
+    return h if loads[h] <= c * sum(loads) / M else min(range(M), key=lambda r: loads[r])
 
 
 def earliest_finish(j, loads):
@@ -141,8 +150,11 @@ def draw_panel(ax, steps, frame, title):
                 color=INK, fontsize=15, weight="bold")
 
 
-def animate(panels, filename, size):
+def animate(panels, filename, size, requests=EXAMPLE):
     # panels = list of (title, router). All panels play the same requests at the same time.
+    global REQUESTS, QSCALE
+    REQUESTS = requests
+    QSCALE = min(0.22, 8.2 / sum(p for _, p, _ in requests))   # the waiting row must fit
     steps = [run(router) for _, router in panels]
     n_frames = (len(REQUESTS) + 1) * (FRAMES_MOVE + FRAMES_HOLD) + 20     # extra frames: hold the final picture
     fig, axes = plt.subplots(1, len(panels), figsize=size)
@@ -165,3 +177,5 @@ if __name__ == "__main__":
     animate([("A router sends each request to a replica", earliest_finish)], "routing.gif", (9, 4.4))
     animate([("Least loaded: sees load only", least_loaded),
              ("Pure affinity: sees cache only", pure_affinity)], "conflict.gif", (16, 4.4))
+    animate([("Bounded-load, c = 1.25", bounded_load),
+             ("Earliest finish, k = 1", earliest_finish)], "split.gif", (16, 4.4), SPLIT)
