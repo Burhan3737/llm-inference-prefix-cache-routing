@@ -20,3 +20,7 @@ Thumbs.db
 
 # Local session notes
 CLAUDE.local.md
+
+# Hand-in copy of the slides with the student ID: local only
+docs/presentation/submission.local.json
+docs/presentation/submission/

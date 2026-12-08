@@ -3,12 +3,18 @@
 The speaker notes of the main slides come from speaker-notes.md: section "## N. ..." becomes the notes of
 slide N (shown with the N key). Backup slides keep the notes written in slides_src.html.
 
+If submission.local.json exists (name, student ID, course code; kept out of git), it also writes the copy to
+hand in, submission/slides.html and submission/slides.pdf: the same deck with the name and course code at the
+foot of every slide and the student ID on the title slide. The PDF is printed with Microsoft Edge.
+
 Run from the repository root:   .venv/Scripts/python docs/presentation/build_slides.py
 Order when something changes:   make_animations.py, make_figures.py, then this script.
 """
 import base64
 import html
+import json
 import re
+import subprocess
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -60,3 +66,38 @@ notes = read_notes()
 out = re.sub(r"\{\{img:([^}]+)\}\}", embed, fill_notes(src, notes))
 (HERE / "slides.html").write_text(out, encoding="utf-8")
 print(f"wrote {HERE / 'slides.html'}  ({len(out) / 1e6:.1f} MB, {src.count('{{img:')} images embedded, notes for {len(notes)} slides)")
+
+
+def submission_copy(page, who):
+    # The hand-in copy: the student ID on the title slide, "name · course" at the foot of every other slide.
+    name, course = html.escape(who["name"]), html.escape(who["course_code"])
+    page = page.replace(f"<p class=\"who\"><b>{name}</b><br>",
+                        f"<p class=\"who\"><b>{name}</b><br>Student ID {html.escape(who['student_id'])}<br>", 1)
+    style = ("<style>.byline { position: absolute; left: 88px; bottom: 22px; font-size: 15px; color: var(--ink3); }"
+             "</style>\n</head>")
+    page = page.replace("</head>", style, 1)
+    byline = f'<div class="byline">{name} · {course}</div>'
+    return re.sub(r'(<section class="slide(?! title-slide)[^"]*"[^>]*>)', lambda m: m.group(1) + byline, page)
+
+
+def print_pdf(html_path, pdf_path):
+    # Headless Edge prints one slide per page (the deck's print styles); skipped if Edge is not found.
+    for edge in (r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+                 r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"):
+        if Path(edge).exists():
+            subprocess.run([edge, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
+                            "--virtual-time-budget=5000", f"--print-to-pdf={pdf_path}", html_path.resolve().as_uri()],
+                           capture_output=True, timeout=180)
+            return pdf_path.exists()
+    return False
+
+
+who_file = HERE / "submission.local.json"
+if who_file.exists():
+    who = json.loads(who_file.read_text(encoding="utf-8"))
+    folder = HERE / "submission"
+    folder.mkdir(exist_ok=True)
+    copy = folder / "slides.html"
+    copy.write_text(submission_copy(out, who), encoding="utf-8")
+    printed = print_pdf(copy, folder / "slides.pdf")
+    print(f"wrote {copy}" + (" and slides.pdf" if printed else " (PDF not printed: Edge not found)"))

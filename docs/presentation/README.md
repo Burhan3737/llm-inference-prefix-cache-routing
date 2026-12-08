@@ -8,6 +8,9 @@ findings.
 `slides.html` is the whole deck in one file (all images embedded). Open it in a browser.
 `slides.pdf` is the printed copy to hand in: one slide per page, animations as their last frame, backups at the end,
 no speaker notes. Re-print it from `slides.html` (Ctrl+P, Save as PDF, landscape, no headers) after any change.
+With a local `submission.local.json` (`name`, `student_id`, `course_code`; not in git), `build_slides.py` also
+writes the copy to hand in, `submission/slides.html` and `submission/slides.pdf`: the name and course code at the
+foot of every slide and the student ID on the title slide. Both are rebuilt on every run and are not committed.
 
 - → / Space: next slide · ←: back · Home / End: first / last main slide
 - Slides 2, 8, 9 and 10 (routing animations): → routes the next request; after the 8th, → moves on.
