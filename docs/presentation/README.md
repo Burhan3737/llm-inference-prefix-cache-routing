@@ -9,7 +9,7 @@ findings.
 `slides.pdf` is the printed copy to hand in: one slide per page, animations as their last frame, backups at the end,
 no speaker notes. Re-print it from `slides.html` (Ctrl+P, Save as PDF, landscape, no headers) after any change.
 With a local `submission.local.json` (`name`, `student_id`, `course_code`; not in git), `build_slides.py` also
-writes the copy to hand in, `submission/slides.html` and `submission/slides.pdf`: the name and course code at the
+writes the copy to hand in, `submission/<course>_<name>_<ID>_slides.html` and `.pdf`: the name and course code at the
 foot of every slide and the student ID on the title slide. Both are rebuilt on every run and are not committed.
 
 - → / Space: next slide · ←: back · Home / End: first / last main slide

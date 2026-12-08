@@ -4,7 +4,7 @@ The speaker notes of the main slides come from speaker-notes.md: section "## N. 
 slide N (shown with the N key). Backup slides keep the notes written in slides_src.html.
 
 If submission.local.json exists (name, student ID, course code; kept out of git), it also writes the copy to
-hand in, submission/slides.html and submission/slides.pdf: the same deck with the name and course code at the
+hand in, submission/<course>_<name>_<ID>_slides.html and .pdf: the same deck with the name and course code at the
 foot of every slide and the student ID on the title slide. The PDF is printed with Microsoft Edge.
 
 Run from the repository root:   .venv/Scripts/python docs/presentation/build_slides.py
@@ -76,6 +76,8 @@ def submission_copy(page, who):
     style = ("<style>.byline { position: absolute; left: 88px; bottom: 22px; font-size: 15px; color: var(--ink3); }"
              "</style>\n</head>")
     page = page.replace("</head>", style, 1)
+    page = re.sub(r"<title>[^<]*</title>",                  # the browser tab shows who and which course
+                  f"<title>{course} slides: {name}, {html.escape(who['student_id'])}</title>", page, count=1)
     byline = f'<div class="byline">{name} · {course}</div>'
     return re.sub(r'(<section class="slide(?! title-slide)[^"]*"[^>]*>)', lambda m: m.group(1) + byline, page)
 
@@ -97,7 +99,10 @@ if who_file.exists():
     who = json.loads(who_file.read_text(encoding="utf-8"))
     folder = HERE / "submission"
     folder.mkdir(exist_ok=True)
-    copy = folder / "slides.html"
+    for old in folder.glob("*slides.*"):                     # only the current copy stays in the folder
+        old.unlink()
+    stem = f"{who['course_code']}_{who['name'].replace(' ', '_')}_{who['student_id']}_slides"
+    copy = folder / f"{stem}.html"
     copy.write_text(submission_copy(out, who), encoding="utf-8")
-    printed = print_pdf(copy, folder / "slides.pdf")
-    print(f"wrote {copy}" + (" and slides.pdf" if printed else " (PDF not printed: Edge not found)"))
+    printed = print_pdf(copy, folder / f"{stem}.pdf")
+    print(f"wrote {copy}" + (" and the PDF" if printed else " (PDF not printed: Edge not found)"))
