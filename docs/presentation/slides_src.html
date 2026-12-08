@@ -240,17 +240,6 @@
 
 <!-- 3 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
-  <h1>Two goals that pull in opposite directions</h1>
-  <div class="fill" style="flex-direction:column; justify-content:center;">
-    <div class="anim" data-panels="ll,pa" role="img" aria-label="Load-first and cache-first routers on the same requests"></div>
-    <img class="print-only" src="{{img:figures/conflict_final.png}}" alt="">
-    <p class="caption reveal"><b>Load first:</b> even loads, but only 2 of 8 hits. <b>Cache first:</b> every request a hit, but replica 0 does almost everything. Both finish at <b>14</b>; the best possible is <b>9</b>.</p>
-  </div>
-  <aside class="notes">Press → to route the requests on both sides at once; the conclusion appears after the 8th. Same 8 requests, two routers. Load first ignores the cache, so most requests pay full price. Cache first never pays full price but piles everything onto replica 0. Both end at 14. The best routing, which we find by brute force, is 9. The rest of the talk is about getting close to 9 without knowing the future.</aside>
-</section>
-
-<!-- 4 ─────────────────────────────────────────────────────────────── -->
-<section class="slide">
   <h1>The problem</h1>
   <div class="grid-wide" style="grid-template-columns: 1.1fr 1fr;">
     <img src="{{img:figures/model.png}}" alt="Requests, a router and three replicas, each caching one prefix">
@@ -264,7 +253,7 @@
   <aside class="notes">The formal model. The saving s_j is at most alpha times p_j. With no cache (all savings zero) this is the classic problem of scheduling jobs on identical machines. Point at the footer: these are the assumptions the results depend on; the full list comes near the end.</aside>
 </section>
 
-<!-- 5 ─────────────────────────────────────────────────────────────── -->
+<!-- 4 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <h1>Proof: routing is NP-hard</h1>
   <div class="grid2" style="grid-template-columns: 1.2fr 1fr; gap: 56px; align-items: start;">
@@ -320,7 +309,7 @@
   <aside class="notes">About 1:45. Standard four steps. (1) Turn the optimisation into a yes/no question with a target T. (2) In NP: given a routing, checking it is one pass over the requests. (3) Take any PARTITION instance, a known NP-complete problem: numbers that sum to 2B, can they split into two halves of B? Build our instance: two replicas, one request per number, no saving, target B. Linear time. (4) Show the answers match: a split gives makespan B; makespan at most B forces both loads to be exactly B because they add up to 2B, which is a split. So a fast exact router would solve PARTITION fast. NP-complete for the yes/no version, NP-hard to find the best. With m as part of the input it is strongly NP-hard (3-PARTITION), so a pseudo-polynomial DP like ours exists only for a fixed m. Brute force growth is in the backup slides.</aside>
 </section>
 
-<!-- 6 ─────────────────────────────────────────────────────────────── -->
+<!-- 5 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <h1>How we judge a routing</h1>
   <div class="cards">
@@ -344,7 +333,7 @@
   <aside class="notes">Three yardsticks. Brute force for ground truth on tiny inputs. The DP keeps one number per possible load of replica 0, so its size is n times the total work: fast when work values are small integers, which is what pseudo-polynomial means. The lower bound is what lets us talk about 1,000 requests: the cache-aware part reasons that a replica's own prefix group, if larger than T, must send work away at full price. Details are in the backup slides.</aside>
 </section>
 
-<!-- 7 ─────────────────────────────────────────────────────────────── -->
+<!-- 6 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <h1>Fast rules, from blind to cache-aware</h1>
   <div class="ladder">
@@ -357,6 +346,17 @@
   </div>
   <p class="caption">All decide one request at a time, in arrival order. LPT (sort largest first) is left out: it needs requests that have not arrived yet.</p>
   <aside class="notes">Each step adds one piece of information. Bounded-load is from consistent hashing with bounded loads (Mirrokni, Thorup, Zadimoghaddam). Earliest finish: send each request where it would finish first; only home and the emptiest replica can win, so it reduces to: go home unless home leads the emptiest replica by more than the saving. k makes a hit worth more, because every miss adds s to the total work. With a heap and a position table, the emptiest replica costs O(1) to read and O(log m) to update.</aside>
+</section>
+
+<!-- 7 ─────────────────────────────────────────────────────────────── -->
+<section class="slide">
+  <h1>Why a rule must see both load and cache</h1>
+  <div class="fill" style="flex-direction:column; justify-content:center;">
+    <div class="anim" data-panels="ll,pa" role="img" aria-label="Least loaded and pure affinity on the same requests"></div>
+    <img class="print-only" src="{{img:figures/conflict_final.png}}" alt="">
+    <p class="caption reveal"><b>Least loaded</b> balances the loads but gets only 2 of 8 hits, so 6 requests pay full price. <b>Pure affinity</b> gets 8 of 8 hits but puts 14 units on replica 0. Both finish at <b>14</b>; the best is <b>9</b>. The middle ground is what bounded-load and earliest finish try to find.</p>
+  </div>
+  <aside class="notes">Press → to route the requests on both sides at once; the conclusion appears after the 8th. Same 8 requests, the two one-signal rules from the ladder. Least loaded only sees load, so it ignores where the prefix is cached: misses inflate the total work. Pure affinity only sees the cache, so it never balances: replica 0 gets every A request. Both end at 14 while the best (brute force) is 9. That is why the last two rules weigh both signals: stay home while home is not too far ahead. Next slide: all rules on this example, the two-signal rules reach 11.</aside>
 </section>
 
 <!-- 8 ─────────────────────────────────────────────────────────────── -->
@@ -564,7 +564,7 @@
   const MAIN = slides.findIndex(s => s.querySelector(".backup-tag"));   // slides before the backups
   let current = 0;
   // Sections of the talk (slide numbers), shown as short lanes at the top of each slide.
-  const SECTIONS = [["Problem", 2, 5], ["Approach", 6, 8], ["Findings", 9, 11], ["Close", 12, 13]];
+  const SECTIONS = [["Problem", 2, 4], ["Approach", 5, 8], ["Findings", 9, 11], ["Close", 12, 13]];
   const tracker = document.getElementById("tracker");
   tracker.innerHTML = SECTIONS.map(([name]) => `<span>${name}</span>`).join("");
   function track() {
@@ -592,8 +592,8 @@
     ef: { title: "A router sends each request to a replica",
           pick: (j, L) => { const h = HOME[REQ[j][0]], low = argmin(L);       // earliest finish, k = 1
                             return L[h] - L[low] <= REQ[j][2] ? h : low; } },
-    ll: { title: "Load first: least-loaded replica", pick: (j, L) => argmin(L) },
-    pa: { title: "Cache first: always the home replica", pick: (j, L) => HOME[REQ[j][0]] },
+    ll: { title: "Least loaded: sees load only", pick: (j, L) => argmin(L) },
+    pa: { title: "Pure affinity: sees cache only", pick: (j, L) => HOME[REQ[j][0]] },
   };
   function plan(key) {                                     // route every request once, up front
     const L = [0, 0, 0];
