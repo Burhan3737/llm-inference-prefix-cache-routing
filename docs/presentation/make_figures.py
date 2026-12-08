@@ -108,33 +108,26 @@ fig.tight_layout(w_pad=2.0)
 save(fig, "example_rules.png")
 
 # ---------------------------------------------------------------------------------------------
-# 2. Average and worst ratio to the best answer, with a cache (slide 9)
+# 2. Average ratio to the best answer, per rule (slide 9)
 #    Notebook section "Every kind of input": every combination of replicas, prefixes, popularity, sizes and
-#    savings, 5 seeds each, 2,700 inputs, makespan / exact best. (rule, average, worst), sorted by the average.
+#    savings, 5 seeds each, 2,700 inputs, makespan / exact best, averaged. Sorted from worst to best.
 # ---------------------------------------------------------------------------------------------
-RATIOS = [("earliest finish (k = 1)", 1.10, 1.67), ("bounded-load (c = 1.25)", 1.34, 9.43), ("least loaded", 1.60, 10.00),
-          ("pure affinity", 1.64, 3.33), ("round-robin", 1.90, 10.20), ("random", 2.01, 10.43)]
-fig, ax = plt.subplots(figsize=(7.4, 4.6))
-for y, (name, avg, worst) in enumerate(RATIOS):
-    color = OURS if name.startswith("earliest") else (PURPLE if name.startswith("bounded") else "#7b8594")
-    ax.plot([avg, worst], [y, y], color=color, lw=2, alpha=0.35, solid_capstyle="round")       # the spread
-    ax.scatter(avg, y, s=190, color=color, zorder=3)                                            # average: filled
-    ax.scatter(worst, y, s=190, facecolor="white", edgecolor=color, linewidth=2.2, zorder=3)   # worst: hollow
-    ax.text(avg - 0.04, y - 0.3, f"{avg:.2f}", ha="left", fontsize=15, color=INK, weight="bold")
-    ax.text(worst + 0.28, y, f"{worst:.1f}", ha="left", va="center", fontsize=15, color=INK_2)
-ax.set_yticks(range(len(RATIOS)), [r[0] for r in RATIOS], fontsize=16)
-ax.tick_params(axis="x", labelsize=15)
-ax.invert_yaxis()
-ax.axvline(1, color=INK, lw=1)
-ax.text(1.08, len(RATIOS) - 0.35, "1 = the best possible", color=INK_2, fontsize=13, va="center")
-ax.set_xlim(0.6, 11.4); ax.set_ylim(len(RATIOS) - 0.1, -0.75)
-ax.set_xlabel("makespan ÷ best possible (2,700 small inputs, every setting)", fontsize=14)
-ax.grid(axis="x", color=GRID, lw=0.6); ax.set_axisbelow(True)
-from matplotlib.lines import Line2D
-ax.legend(handles=[Line2D([], [], marker="o", ls="", ms=11, color="#7b8594", label="average"),
-                   Line2D([], [], marker="o", ls="", ms=11, mfc="white", mec="#7b8594", mew=2, label="worst seen")],
-          frameon=False, loc="upper right", fontsize=15)
-save(fig, "worst_ratio.png")
+AVERAGES = [("random", 2.01), ("round-\nrobin", 1.90), ("pure\naffinity", 1.64), ("least\nloaded", 1.60),
+            ("bounded-\nload", 1.34), ("earliest\nfinish\nk = 3", 1.18), ("earliest\nfinish\nk = 1", 1.10)]
+fig, ax = plt.subplots(figsize=(8.4, 4.6))
+for x, (name, avg) in enumerate(AVERAGES):
+    color = OURS if name.startswith("earliest") else (PURPLE if name.startswith("bounded") else "#b9c0ca")
+    ax.bar(x, avg - 1, bottom=1, width=0.62, color=color)                   # bar = how far above the best
+    ax.text(x, avg + 0.03, f"{avg:.2f}", ha="center", fontsize=16, color=INK, weight="bold")
+ax.axhline(1, color=INK, lw=1.2)
+ax.set_xticks(range(len(AVERAGES)), [n for n, _ in AVERAGES], fontsize=13)
+ax.set_yticks([1, 1.2, 1.4, 1.6, 1.8, 2.0, 2.2], ["1 = best", "1.2", "1.4", "1.6", "1.8", "2.0", "2.2"])
+ax.tick_params(axis="y", labelsize=13)
+ax.set_ylim(0.95, 2.2); ax.set_xlim(-0.5, len(AVERAGES) - 0.5)
+ax.set_ylabel("average makespan ÷ best", fontsize=14)
+ax.grid(axis="y", color=GRID, lw=0.6); ax.set_axisbelow(True)
+ax.spines[["top", "right"]].set_visible(False)
+save(fig, "average_ratio.png")
 
 # ---------------------------------------------------------------------------------------------
 # 3. The two knobs (slide 10). Notebook sections "The knob c" and "The knob k".

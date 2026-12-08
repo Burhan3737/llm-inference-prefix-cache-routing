@@ -104,25 +104,20 @@ edit them here.
   because of requests that come later, which an arrival-order rule cannot know.
 - Transition: "That is one example. Now 300 of them."
 
-## 9. Average and worst case, with a cache (1:30)
+## 9. Seeing load and cache gets close to the best (1:15)
 
-- Proposal question 1: how far from the best can a rule be?
+- Proposal question 1: how far from the best are the rules?
 - The inputs: every combination of 2–4 replicas, 1–5 prefixes, three popularity skews (from all equal to one
   prefix far more common), three size distributions, and five kinds of saving: the same 30, 50 or 90 % for
   every hit, a different share per prefix, or a different share per request. Five seeds each: 540 settings,
-  2,700 inputs, 9 to 14 requests, the most we can still solve exactly. Each rule is divided by the exact best.
-- Read each row: the filled dot is the average over all inputs, the hollow dot the single worst input.
-- Average: earliest finish 1.10, finds the exact best on 37 % of inputs. Bounded-load is second at 1.34.
-  Least loaded 1.60, pure affinity 1.64, round-robin and random about 2.
-- Earliest finish has the lowest average in 489 of the 540 settings; bounded-load in about 24.
-- Worst case: bounded-load reaches 9.4, and only when hits save 90 %. When home is above c times the
-  average it falls back to least loaded, which ignores the cache, so it throws a 90 % saving away to fix a
-  small imbalance. Pure affinity never gives up a saving, so its worst is 3.3, but it is weak on average.
-- The smallest case: two A requests, work 10, saving 9, two replicas. The best keeps both home: 2. Bounded-load
-  sees home at 1 against an average of 0.5 and sends the second away at full price: 10, five times worse.
-- Without a cache, least loaded is proven within 2 − 1/m of the best (Graham, 1966). With a cache, cache-blind
-  rules reached 10: with 90 % saved, the best pays a tenth of the work, they can pay all of it.
-- Earliest finish never went past 1.7 × the best. That is observed, not proved.
+  2,700 inputs, 9 to 14 requests, the most we can still solve exactly.
+- Each bar is a rule's makespan divided by the exact best, averaged over all 2,700 inputs. 1 is the best.
+- Read left to right: random 2.01 and round-robin 1.90 see nothing. Pure affinity 1.64 and least loaded 1.60
+  see one signal each. Bounded-load sees both: 1.34. Earliest finish: 1.18 with k = 3 and 1.10 with k = 1,
+  about 10 % above the best.
+- So the more a rule knows, and the better it weighs the two signals, the closer it gets to the best.
+- Earliest finish has the lowest average in 489 of the 540 settings (k = 1 in 370, k = 3 in 119); bounded-load
+  in about 24.
 - Transition: "Both two-signal rules have a knob. What should it measure?"
 
 ## 10. One knob, but what should it measure? (1:30)
@@ -148,17 +143,21 @@ edit them here.
 
 - Be upfront. The biggest gap is time: in a real system queues drain, so load means work still waiting.
 - One fixed home per prefix, the same saving share for every hit, synthetic inputs.
-- Large inputs are judged against a floor, and the 2 times for earliest finish is observed, not proved.
+- Large inputs are judged against a floor, and no guarantee is proved for earliest finish yet.
 - Next: simulate arrivals over time on a real trace (proposal question 3), a slack that scales with the load,
   a proof of the bound, and batching, which helped when each replica got only a few requests at a time.
 
 ## 13. What a router should do (0:45)
 
 - Three things to remember.
-- Price the cache in: cache-blind balancing was up to 10 times worse than the best.
+- Price the cache in: cache-blind rules averaged 1.6 to 2 times the best; earliest finish 1.10.
 - Compare home with the emptiest replica, not with the average: 1.04 times the floor instead of 1.23.
 - Fit the slack to the scale, and measure against a lower bound so you know how much room is left.
 - Thank you. Questions?
+- If asked about the worst case: on the same 2,700 inputs the single worst input was 1.7 × the best for
+  earliest finish, 9.4 × for bounded-load (when hits save 90 %: its fallback to least loaded drops the
+  saving), 3.3 × for pure affinity and about 10 × for the cache-blind rules. Without a cache, least loaded is
+  proven within 2 − 1/m (Graham); with a cache that guarantee no longer holds. Details are in the notebook.
 - Likely questions: why is it correct (checked against brute force and Graham's bound); running time (n·m, or
   n log m with a heap); where it fails (tiny inputs with a large k; equal popularity); why measured results
   differ from theory (the bound is a floor, so real gaps are smaller).

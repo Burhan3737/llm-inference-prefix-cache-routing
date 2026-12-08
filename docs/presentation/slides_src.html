@@ -375,13 +375,13 @@
 <!-- 9 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <span class="q-tag">Proposal question 1: how far from the best?</span>
-  <h1>Average and worst case, with a cache</h1>
+  <h1>Seeing load and cache gets close to the best</h1>
   <div class="grid-wide" style="grid-template-columns: 1.75fr 1fr; gap: 40px;">
-    <img style="width:100%; max-height:none" src="{{img:figures/worst_ratio.png}}" alt="Average and worst ratio to the best, per rule, over every combination of input settings">
+    <img style="width:100%; max-height:none" src="{{img:figures/average_ratio.png}}" alt="Average makespan divided by the best, per rule, sorted from worst to best">
     <ul class="points mid">
-      <li><b>Average:</b> earliest finish 1.10, bounded-load 1.34. Earliest finish wins 489 of 540 settings.</li>
-      <li><b>Worst:</b> bounded-load 9.4, when hits save 90&nbsp;%. Its fallback to least loaded drops the saving.</li>
-      <li><b>Classic bound breaks:</b> Graham's 2&nbsp;−&nbsp;1/m holds only without a cache; cache-blind rules reach 10.</li>
+      <li><b>Earliest finish:</b> 1.10 × the best on average; lowest in 489 of 540 settings.</li>
+      <li><b>Bounded-load</b> next at 1.34; rules that see one signal or none, 1.6–2.0.</li>
+      <li><b>2,700 inputs:</b> every mix of replicas, prefixes, popularity, sizes and savings.</li>
     </ul>
   </div>
   <aside class="notes"></aside>
@@ -433,7 +433,7 @@
         <li>Requests do not finish while others are routed; arrivals over time are not simulated.</li>
         <li>One fixed home per prefix; every hit saves the same share of the work.</li>
         <li>Synthetic inputs, not a real trace.</li>
-        <li>Large inputs are judged against a lower bound; the 2 × for earliest finish is observed, not proved.</li>
+        <li>Large inputs are judged against a lower bound; no guarantee is proved for earliest finish yet.</li>
       </ul>
     </div>
     <div>
@@ -453,7 +453,7 @@
 <section class="slide">
   <h1>What a router should do</h1>
   <ul class="takeaways" style="margin-top:10px">
-    <li><b>Price the cache in.</b> Cache-blind balancing was up to 10 × worse than the best.</li>
+    <li><b>Price the cache in.</b> Cache-blind rules averaged 1.6–2.0 × the best; earliest finish 1.10 ×.</li>
     <li><b>Compare home with the emptiest replica, not the average.</b> 1.04 × the floor instead of 1.23 ×.</li>
     <li><b>Fit the slack to the scale, and measure against a lower bound.</b> The best k changed with input size; the floor shows how much room is left.</li>
   </ul>
