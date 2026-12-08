@@ -43,12 +43,12 @@
 
   /* NP-hardness proof (slide 5): numbered steps, then the conclusion. */
   ol.proof { list-style: none; counter-reset: step; }
-  ol.proof li { counter-increment: step; position: relative; padding-left: 56px; margin-bottom: 20px; font-size: 22px; line-height: 1.42; }
+  ol.proof li { counter-increment: step; position: relative; padding-left: 56px; margin-bottom: 30px; font-size: 24px; line-height: 1.42; }
   ol.proof li::before { content: counter(step); position: absolute; left: 0; top: 1px; width: 36px; height: 36px; border-radius: 5px;
                         background: var(--ink); color: #fff; font: 600 21px/36px var(--display); text-align: center; }
   ol.proof li > b:first-child { font-family: var(--display); font-weight: 600; font-size: 24px; }
   ol.proof .dir { display: block; margin-top: 4px; }
-  .qed { font-size: 22px; line-height: 1.42; border-left: 4px solid var(--ink); background: var(--soft); padding: 14px 20px; margin-top: 6px; }
+  .qed { font-size: 24px; line-height: 1.42; border-left: 4px solid var(--ink); background: var(--soft); padding: 14px 20px; margin-top: 6px; }
   .math i { font-style: italic; }
 
   /* Headline numbers (slide 9). */
@@ -137,6 +137,7 @@
   #notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 34vh; overflow: auto; background: #111418; color: #e9edf1;
            font: 17px/1.5 var(--font); padding: 14px 22px; display: none; z-index: 20; border-top: 3px solid var(--ours); }
   #notes.show { display: block; }
+  #notes ul { margin: 6px 0 0 22px; } #notes li { margin-bottom: 6px; }
 
   .print-only { display: none; }
 
@@ -226,11 +227,11 @@
 <!-- 2 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <h1>Where a request goes decides what it costs</h1>
-  <div class="grid-wide" style="grid-template-columns: 0.82fr 1.3fr; gap:44px;">
+  <div class="grid-wide" style="grid-template-columns: 0.72fr 1.4fr; gap:44px;">
     <ul class="points mid">
-      <li><b>Repeated prompts.</b> Requests to an LLM service often start with the same long text: a system prompt, few-shot examples, earlier turns of a chat. Before answering, the model must process (prefill) the whole prompt, and that compute grows with its length.</li>
-      <li><b>A cache on each replica.</b> The service runs <i>m</i> copies of the model. Each keeps the prefixes it has already processed (its KV cache), so a request whose prefix is cached there skips that work: it costs <i>p</i> − <i>s</i> instead of <i>p</i>.</li>
-      <li><b>The router decides.</b> Each request is sent to one replica as it arrives. The replica holding its prefix is cheaper but may be the busiest. This project studies that routing choice, not the cache itself.</li>
+      <li><b>Shared prefixes.</b> Many prompts start with the same long text: system prompt, chat history.</li>
+      <li><b>Cached per replica.</b> A replica that already prefilled the prefix (KV cache) skips it: cost <i>p</i> − <i>s</i>, not <i>p</i>.</li>
+      <li><b>Routing, not caching.</b> We choose the replica for each request.</li>
     </ul>
     <div>
       <div class="anim" data-panels="ef" role="img" aria-label="Requests arriving and being routed to three replicas"></div>
@@ -261,14 +262,15 @@
   <div class="grid2" style="grid-template-columns: 1.2fr 1fr; gap: 56px; align-items: start;">
     <div class="math">
       <ol class="proof">
-        <li><b>Decision version.</b> ROUTE: given an instance and a number <i>T</i>, is there a routing with makespan ≤ <i>T</i>?</li>
-        <li><b>ROUTE is in NP.</b> Certificate: the routing itself. Add up each replica's costs and compare the largest with <i>T</i>: O(<i>n</i> + <i>m</i>).</li>
-        <li><b>Reduce PARTITION to ROUTE.</b> Numbers <i>a</i><sub>1</sub> … <i>a<sub>n</sub></i> with sum 2<i>B</i> become <i>m</i> = 2 replicas, one request per number with <i>p<sub>j</sub></i> = <i>a<sub>j</sub></i>, <i>s<sub>j</sub></i> = 0, and <i>T</i> = <i>B</i>. Built in O(<i>n</i>).</li>
-        <li><b>Same answer both ways.</b>
-          <span class="dir">⇒ A subset with sum <i>B</i> goes on replica 0, the rest on replica 1: both loads are <i>B</i>.</span>
-          <span class="dir">⇐ If makespan ≤ <i>B</i>, then <i>L</i><sub>0</sub> + <i>L</i><sub>1</sub> = 2<i>B</i> forces <i>L</i><sub>0</sub> = <i>L</i><sub>1</sub> = <i>B</i>: replica 0's requests are the subset.</span></li>
+        <li><b>Decision version.</b> ROUTE(<i>T</i>): makespan ≤ <i>T</i> possible?</li>
+        <li><b>In NP.</b> Check a given routing in O(<i>n</i> + <i>m</i>).</li>
+        <li><b>Reduce PARTITION.</b> <i>a</i><sub>1</sub> … <i>a<sub>n</sub></i> with sum 2<i>B</i> →
+          <span class="dir"><i>m</i> = 2, <i>p<sub>j</sub></i> = <i>a<sub>j</sub></i>, <i>s<sub>j</sub></i> = 0, <i>T</i> = <i>B</i></span></li>
+        <li><b>Same answer.</b>
+          <span class="dir">⇒ an equal split gives loads <i>B</i>, <i>B</i></span>
+          <span class="dir">⇐ <i>L</i><sub>0</sub> + <i>L</i><sub>1</sub> = 2<i>B</i>, both ≤ <i>B</i> ⇒ both = <i>B</i></span></li>
       </ol>
-      <p class="qed">So ROUTE is <b>NP&#8209;complete</b> and finding the best routing is <b>NP&#8209;hard</b>, already with no cache and 2&nbsp;replicas. For any <i>m</i>: strongly NP&#8209;hard (from 3&#8209;PARTITION).</p>
+      <p class="qed">ROUTE is <b>NP&#8209;complete</b>, so finding the best routing is <b>NP&#8209;hard</b>. Any <i>m</i>: strongly NP&#8209;hard.</p>
     </div>
     <div>
       <!-- Steps 3 and 4 on one PARTITION instance. -->
@@ -285,7 +287,7 @@
           </g>
           <line x1="30" y1="104" x2="30" y2="150" stroke="#8a929e" stroke-width="2"/>
           <path d="M22 142 L30 156 L38 142 Z" fill="#8a929e"/>
-          <text x="52" y="124" font-size="19" fill="#15171c"><tspan font-weight="700">Step 3</tspan>: one request per number, <tspan font-style="italic">p</tspan> = number, <tspan font-style="italic">s</tspan> = 0</text>
+          <text x="52" y="124" font-size="19" fill="#15171c"><tspan font-weight="700">Step 3</tspan>: one request per number, <tspan font-style="italic">s</tspan> = 0</text>
           <text x="52" y="148" font-size="19" fill="#15171c"><tspan font-style="italic">m</tspan> = 2 replicas, <tspan font-style="italic">T</tspan> = <tspan font-style="italic">B</tspan> = 5</text>
           <text x="0" y="214" font-size="19" fill="#5b6370">replica 0</text>
           <text x="0" y="284" font-size="19" fill="#5b6370">replica 1</text>
@@ -301,11 +303,9 @@
           <text x="324" y="190" font-size="20" font-weight="700" fill="#15171c"><tspan font-style="italic">T</tspan> = 5</text>
           <text x="324" y="218" font-size="19" fill="#15171c">load 5</text>
           <text x="324" y="288" font-size="19" fill="#15171c">load 5</text>
-          <text x="0" y="370" font-size="19" fill="#15171c"><tspan font-weight="700">Step 4</tspan>: makespan 5 is possible</text>
-          <text x="0" y="396" font-size="19" fill="#15171c">⇔ the numbers split into two halves of 5</text>
+          <text x="0" y="370" font-size="19" fill="#15171c"><tspan font-weight="700">Step 4</tspan>: makespan 5 ⇔ an equal split</text>
         </g>
       </svg>
-      <p class="caption" style="margin-top:4px">With <i>s<sub>j</sub></i> = 0 this is our problem with no cache: a special case. Adding savings cannot make it easier.</p>
     </div>
   </div>
   <aside class="notes">About 1:45. Standard four steps. (1) Turn the optimisation into a yes/no question with a target T. (2) In NP: given a routing, checking it is one pass over the requests. (3) Take any PARTITION instance, a known NP-complete problem: numbers that sum to 2B, can they split into two halves of B? Build our instance: two replicas, one request per number, no saving, target B. Linear time. (4) Show the answers match: a split gives makespan B; makespan at most B forces both loads to be exactly B because they add up to 2B, which is a split. So a fast exact router would solve PARTITION fast. NP-complete for the yes/no version, NP-hard to find the best. With m as part of the input it is strongly NP-hard (3-PARTITION), so a pseudo-polynomial DP like ours exists only for a fixed m. Brute force growth is in the backup slides.</aside>
@@ -356,7 +356,7 @@
   <div class="fill" style="flex-direction:column; justify-content:center;">
     <div class="anim" data-panels="ll,pa" role="img" aria-label="Least loaded and pure affinity on the same requests"></div>
     <img class="print-only" src="{{img:figures/conflict_final.png}}" alt="">
-    <p class="caption reveal"><b>Least loaded</b> balances the loads but gets only 2 of 8 hits, so 6 requests pay full price. <b>Pure affinity</b> gets 8 of 8 hits but puts 14 units on replica 0. Both finish at <b>14</b>; the best is <b>9</b>. The middle ground is what bounded-load and earliest finish try to find.</p>
+    <p class="caption reveal"><b>Load only:</b> 2 of 8 hits. <b>Cache only:</b> replica 0 gets 14. Both finish at <b>14</b>; the best is <b>9</b>.</p>
   </div>
   <aside class="notes">Press → to route the requests on both sides at once; the conclusion appears after the 8th. Same 8 requests, the two one-signal rules from the ladder. Least loaded only sees load, so it ignores where the prefix is cached: misses inflate the total work. Pure affinity only sees the cache, so it never balances: replica 0 gets every A request. Both end at 14 while the best (brute force) is 9. That is why the last two rules weigh both signals: stay home while home is not too far ahead. Next slide: all rules on this example, the two-signal rules reach 11.</aside>
 </section>
