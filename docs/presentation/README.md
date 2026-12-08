@@ -8,6 +8,8 @@ findings.
 `slides.html` is the whole deck in one file (all images embedded). Open it in a browser.
 
 - → / Space: next slide · ←: back · Home / End: first / last main slide
+- Slides 2 and 3 (routing animations): → routes the next request; after the 8th, → moves on.
+  P = play / pause, R = restart, or use the buttons under the animation. Coming back with ← shows it finished.
 - N: speaker notes · F11: full screen
 - Ctrl+P: one slide per page (animations print as their last frame)
 
@@ -17,7 +19,7 @@ findings.
 |---|---|
 | `outline.md` | slide plan: message, visual and time per slide |
 | `slides_src.html` | slide text and layout (edit this) |
-| `make_animations.py` | `figures/routing.gif`, `figures/conflict.gif` and their last frames |
+| `make_animations.py` | the animations' last frames (`figures/*_final.png`, used when printing) and GIF versions |
 | `make_figures.py` | the other figures in `figures/`, sized for slides |
 | `build_slides.py` | embeds the figures into `slides_src.html` and writes `slides.html` |
 

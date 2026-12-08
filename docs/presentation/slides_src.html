@@ -11,25 +11,50 @@
 -->
 <style>
   :root {
-    --ink: #191919; --ink2: #5f6670; --line: #e3e6ea; --soft: #f5f7f9;
+    --ink: #15171c; --ink2: #5b6370; --ink3: #8a929e; --line: #e2e5ea; --soft: #f3f5f8;
     --A: #257de0; --B: #f47230; --C: #00b894; --ours: #008f74; --bla: #6a4ce2;
     --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-    --mono: Consolas, "Cascadia Mono", "DejaVu Sans Mono", monospace;
+    --display: Bahnschrift, "DIN Alternate", "Segoe UI Variable Display", "Segoe UI", sans-serif;
+    --mono: "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; background: #20242a; overflow: hidden; font-family: var(--font); color: var(--ink); }
+  html, body { height: 100%; background: #1b1e24; overflow: hidden; font-family: var(--font); color: var(--ink); }
 
   /* A fixed 1600 x 900 stage, scaled to the window by script. */
   #stage { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: center center; }
-  .slide { position: absolute; inset: 0; background: #fff; padding: 64px 88px 84px; display: none; flex-direction: column; }
+  .slide { position: absolute; inset: 0; background: #fff; padding: 104px 88px 80px; display: none; flex-direction: column; }
   .slide.active { display: flex; }
 
-  h1 { font-size: 50px; line-height: 1.12; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 30px; max-width: 1250px; }
-  h2 { font-size: 30px; font-weight: 700; margin-bottom: 14px; }
+  h1 { font-family: var(--display); font-size: 56px; line-height: 1.06; font-weight: 600; letter-spacing: -0.3px; margin-bottom: 34px; max-width: 1300px; }
+  h2 { font-family: var(--display); font-size: 31px; font-weight: 600; margin-bottom: 14px; }
   p, li { font-size: 28px; line-height: 1.42; }
   ul { list-style: none; }
-  ul.points li { padding-left: 28px; position: relative; margin-bottom: 18px; }
-  ul.points li::before { content: ""; position: absolute; left: 0; top: 16px; width: 12px; height: 12px; border-radius: 3px; background: var(--ink2); }
+  /* Bullets are small request blocks, like the ones being routed. */
+  ul.points li { padding-left: 34px; position: relative; margin-bottom: 18px; }
+  ul.points li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 18px; height: 9px; border-radius: 2px; background: var(--ink3); }
+  ul.points.small li::before { top: 0.6em; width: 15px; height: 8px; }
+
+  /* Where we are in the talk: one short lane per section (filled = current). */
+  #tracker { position: absolute; top: 34px; left: 88px; display: flex; gap: 22px; z-index: 5; font-size: 16px; color: var(--ink3); }
+  #tracker span { padding-top: 9px; border-top: 4px solid var(--line); min-width: 96px; }
+  #tracker span.past { border-top-color: #c3c9d1; }
+  #tracker span.now { border-top-color: var(--ink); color: var(--ink); font-weight: 600; }
+  #tracker.hide { display: none; }
+
+  /* NP-hardness proof (slide 5): numbered steps, then the conclusion. */
+  ol.proof { list-style: none; counter-reset: step; }
+  ol.proof li { counter-increment: step; position: relative; padding-left: 56px; margin-bottom: 20px; font-size: 22px; line-height: 1.42; }
+  ol.proof li::before { content: counter(step); position: absolute; left: 0; top: 1px; width: 36px; height: 36px; border-radius: 5px;
+                        background: var(--ink); color: #fff; font: 600 21px/36px var(--display); text-align: center; }
+  ol.proof li > b:first-child { font-family: var(--display); font-weight: 600; font-size: 24px; }
+  ol.proof .dir { display: block; margin-top: 4px; }
+  .qed { font-size: 22px; line-height: 1.42; border-left: 4px solid var(--ink); background: var(--soft); padding: 14px 20px; margin-top: 6px; }
+  .math i { font-style: italic; }
+
+  /* Headline numbers (slide 9). */
+  .stats { display: flex; gap: 52px; margin-bottom: 34px; }
+  .stats .big { font-family: var(--display); font-size: 92px; font-weight: 600; line-height: 1; letter-spacing: -1px; display: block; }
+  .stats .lab { font-size: 20px; color: var(--ink2); display: block; margin-top: 8px; max-width: 230px; line-height: 1.3; }
   b { font-weight: 700; }
   .muted { color: var(--ink2); }
   .small, .small li { font-size: 22px; }
@@ -39,44 +64,51 @@
   .fill { flex: 1; min-height: 0; display: flex; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; flex: 1; min-height: 0; align-items: center; }
   .grid-wide { display: grid; grid-template-columns: 1.55fr 1fr; gap: 48px; flex: 1; min-height: 0; align-items: center; }
-  .caption { font-size: 24px; color: var(--ink2); margin-top: 18px; line-height: 1.4; }
-  .footer-note { position: absolute; left: 88px; right: 88px; bottom: 40px; font-size: 20px; color: var(--ink2); border-top: 1px solid var(--line); padding-top: 12px; }
-  .q-tag { position: absolute; top: 30px; right: 88px; font-size: 18px; color: var(--ink2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; }
+  .caption { font-size: 23px; color: var(--ink2); margin-top: 18px; line-height: 1.4; }
+  .footer-note { position: absolute; left: 88px; right: 88px; bottom: 36px; font-size: 20px; color: var(--ink2); border-top: 1px solid var(--line); padding-top: 12px; }
+  .q-tag { position: absolute; top: 43px; right: 88px; font-size: 17px; color: var(--ink2); }
+  .q-tag::before { content: ""; display: inline-block; width: 14px; height: 7px; border-radius: 2px; background: var(--ink); margin-right: 9px; vertical-align: 2px; }
 
   /* Bottom progress: three lanes, like three replicas filling up. */
   #progress { position: absolute; left: 0; right: 0; bottom: 0; height: 9px; display: grid; grid-template-rows: repeat(3, 3px); z-index: 5; }
   #progress div { height: 3px; transition: width .35s ease; }
-  #pageno { position: absolute; right: 26px; bottom: 16px; font-size: 16px; color: var(--ink2); z-index: 5; }
+  #pageno { position: absolute; right: 26px; bottom: 16px; font-size: 15px; color: var(--ink3); z-index: 5; font-variant-numeric: tabular-nums; }
 
-  /* Title slide */
-  .title-slide { justify-content: center; padding-left: 120px; }
-  .title-slide h1 { font-size: 72px; max-width: 1200px; margin-bottom: 22px; }
-  .title-slide .sub { font-size: 32px; color: var(--ink2); max-width: 1150px; line-height: 1.35; }
-  .title-slide .who { font-size: 26px; margin-top: 64px; line-height: 1.5; }
-  .lanes { display: flex; flex-direction: column; gap: 12px; margin-bottom: 46px; }
-  .lanes span { display: block; height: 22px; border-radius: 5px; }
+  /* Title slide: the text on the left, the talk's own example routed on the right. */
+  .title-slide { padding: 0 88px 0 120px; display: none; }
+  .title-slide.active { display: grid; grid-template-columns: 1fr 640px; align-items: center; gap: 56px; }
+  .title-slide h1 { font-size: 80px; line-height: 1.0; letter-spacing: -1px; margin-bottom: 26px; }
+  .title-slide .sub { font-size: 29px; color: var(--ink2); max-width: 720px; line-height: 1.35; }
+  .title-slide .who { font-size: 24px; margin-top: 72px; line-height: 1.55; }
+  .title-slide .who b { font-family: var(--display); font-weight: 600; font-size: 28px; }
+  .title-art text { font-family: var(--font); dominant-baseline: central; }
 
-  /* Cards (yardsticks) */
-  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; flex: 1; min-height: 0; }
-  .card { border: 1px solid var(--line); border-radius: 12px; padding: 30px 30px 26px; display: flex; flex-direction: column; gap: 14px; }
-  .card h2 { margin-bottom: 0; }
-  .card .what { font-size: 24px; color: var(--ink2); }
-  .card dl { display: grid; grid-template-columns: 110px 1fr; row-gap: 10px; font-size: 23px; line-height: 1.35; }
-  .card dt { color: var(--ink2); }
+  /* Yardsticks: three ruled columns. */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; flex: 1; min-height: 0; align-content: start; }
+  .card { padding: 6px 40px 0; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 16px; }
+  .card:first-child { padding-left: 0; border-left: 0; }
+  .card h2 { margin-bottom: 0; font-size: 36px; }
+  .card .what { font-size: 24px; color: var(--ink2); min-height: 66px; }
+  .card dl { display: grid; grid-template-columns: 96px 1fr; row-gap: 14px; font-size: 23px; line-height: 1.35; border-top: 3px solid var(--ink); padding-top: 18px; }
+  .card dt { color: var(--ink3); }
 
-  /* Rules ladder */
-  .ladder { display: flex; flex-direction: column; gap: 14px; }
-  .rung { display: grid; grid-template-columns: 290px 1fr 220px; align-items: center; gap: 26px; padding: 16px 24px; border-radius: 10px; background: var(--soft); }
-  .rung .name { font-size: 28px; font-weight: 700; }
+  /* Rules ladder: what each rule looks at, then what it does. */
+  .ladder { display: flex; flex-direction: column; gap: 12px; }
+  .rung { display: grid; grid-template-columns: 300px 150px 1fr 190px; align-items: center; gap: 22px; padding: 21px 24px; border-radius: 8px; background: var(--soft); }
+  .rung.head { background: none; padding-top: 0; padding-bottom: 0; font-size: 17px; color: var(--ink3); }
+  .rung .name { font-family: var(--display); font-size: 29px; font-weight: 600; }
   .rung .rule { font-size: 24px; line-height: 1.35; }
-  .rung .time { font-size: 22px; color: var(--ink2); text-align: right; font-family: var(--mono); }
-  .rung.studied { background: #f1eefe; } .rung.mine { background: #e6f5f1; }
-  .rung .sees { font-size: 18px; color: var(--ink2); display: block; font-weight: 400; margin-top: 2px; }
+  .rung .time { font-size: 21px; color: var(--ink2); text-align: right; font-family: var(--mono); }
+  .rung.studied { background: #f0edfd; } .rung.mine { background: #e3f4ef; }
+  .sees2 { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; }
+  .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #c3c9d1; display: block; }
+  .dot.on { background: var(--ink); border-color: var(--ink); }
 
   /* Winner map */
   table.map { border-collapse: separate; border-spacing: 6px; font-size: 21px; }
   table.map th { font-weight: 600; color: var(--ink2); padding: 4px 8px; font-size: 19px; }
-  table.map td { width: 150px; height: 86px; border-radius: 8px; text-align: center; vertical-align: middle; line-height: 1.3; color: #fff; }
+  table.map td { width: 150px; height: 86px; border-radius: 6px; text-align: center; vertical-align: middle; line-height: 1.3; color: #fff; }
+  table.map td b { font-family: var(--display); font-weight: 600; font-size: 25px; }
   table.map td.k3 { background: var(--ours); } table.map td.bla { background: var(--bla); }
   table.map td small { display: block; font-size: 17px; opacity: .9; }
 
@@ -88,13 +120,15 @@
   pre { font-family: var(--mono); font-size: 21px; line-height: 1.5; background: var(--soft); border-radius: 10px; padding: 22px 26px; white-space: pre; }
   pre .c { color: var(--ink2); }
 
-  .takeaways li { font-size: 34px; line-height: 1.35; margin-bottom: 34px; padding-left: 40px; position: relative; }
-  .takeaways li::before { content: ""; position: absolute; left: 0; top: 14px; width: 18px; height: 18px; border-radius: 4px; }
+  .takeaways li { font-size: 30px; line-height: 1.4; margin-bottom: 40px; padding-left: 56px; position: relative; color: var(--ink2); max-width: 1250px; }
+  .takeaways li b { display: block; font-family: var(--display); font-weight: 600; font-size: 40px; color: var(--ink); line-height: 1.15; margin-bottom: 4px; }
+  .takeaways li::before { content: ""; position: absolute; left: 0; top: 16px; width: 30px; height: 16px; border-radius: 3px; }
+  .closing { font-family: var(--display); font-size: 48px; font-weight: 600; margin-top: auto; }
   .takeaways li:nth-child(1)::before { background: var(--A); }
   .takeaways li:nth-child(2)::before { background: var(--B); }
   .takeaways li:nth-child(3)::before { background: var(--C); }
 
-  .backup-tag { position: absolute; top: 30px; right: 88px; font-size: 18px; color: #fff; background: var(--ink2); border-radius: 6px; padding: 4px 12px; }
+  .backup-tag { position: absolute; top: 38px; right: 88px; font-size: 17px; color: #fff; background: var(--ink2); border-radius: 4px; padding: 3px 12px; }
 
   /* Speaker notes: hidden in the slide, shown in a panel with N. */
   aside.notes { display: none; }
@@ -104,30 +138,86 @@
 
   .print-only { display: none; }
 
+  /* Routing animations you run yourself: → or Step routes the next request, Play runs them all. */
+  .anim-panels { display: grid; gap: 40px; }
+  .anim-panels.two { grid-template-columns: 1fr 1fr; }
+  .anim svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .anim svg text { font-family: var(--font); dominant-baseline: central; }
+  .anim .ttl { font-size: 27px; font-weight: 700; fill: var(--ink); }
+  .anim .lbl { font-size: 22px; font-weight: 700; fill: var(--ink); text-anchor: end; }
+  .anim .cache { font-size: 17px; font-weight: 700; text-anchor: end; }
+  .anim .wait { font-size: 18px; fill: var(--ink2); text-anchor: end; }
+  .anim .bl { font-size: 17px; font-weight: 700; text-anchor: middle; }
+  .anim .bl.dark { fill: var(--ink); stroke: #fff; stroke-width: 4px; paint-order: stroke; }
+  .anim .bl.light { fill: #fff; }
+  .anim .num { font-size: 20px; fill: var(--ink2); }
+  .anim .note { font-size: 21px; font-weight: 700; }
+  .anim-bar { display: flex; align-items: center; gap: 12px; margin-top: 16px; font-size: 19px; color: var(--ink2); flex-wrap: wrap; }
+  .anim-bar button { font: 600 19px var(--font); padding: 7px 16px; border-radius: 8px; border: 1px solid #cfd5dc; background: #fff; color: var(--ink); cursor: pointer; }
+  .anim-bar button:hover { background: var(--soft); }
+  .anim-bar button:focus-visible { outline: 3px solid var(--A); outline-offset: 2px; }
+  .anim-bar .count { min-width: 120px; }
+  .anim-bar .legend { margin-left: auto; display: flex; gap: 18px; align-items: center; }
+  .chip { display: inline-block; width: 26px; height: 16px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; background: var(--A); }
+  .chip.wait { opacity: .42; }
+  .chip.miss { background: repeating-linear-gradient(45deg, var(--A) 0 2.5px, #fff 2.5px 7px); box-shadow: inset 0 0 0 2px var(--A); }
+  .reveal { visibility: hidden; }
+  .reveal.on { visibility: visible; }
+
   @media print {
+    .anim { display: none !important; }
+    .reveal { visibility: visible !important; }
     @page { size: 1600px 900px; margin: 0; }
     html, body { background: #fff; overflow: visible; height: auto; }
     #stage { position: static; transform: none !important; width: 1600px; height: auto; }
     .slide { display: flex !important; position: relative; width: 1600px; height: 900px; page-break-after: always; break-after: page; }
-    #progress, #pageno, #notes { display: none !important; }
+    #progress, #pageno, #notes, #tracker { display: none !important; }
+    .title-slide { display: grid !important; grid-template-columns: 1fr 640px; align-items: center; gap: 56px; }
     .gif { display: none !important; }
     .print-only { display: block; }
   }
 </style>
 </head>
 <body>
+<!-- Stripe patterns for cache misses, one per prefix colour (used by the routing animations). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <pattern id="hatch-A" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#fff"/><line x1="0" y1="0" x2="0" y2="9" stroke="#257de0" stroke-width="3"/></pattern>
+  <pattern id="hatch-B" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#fff"/><line x1="0" y1="0" x2="0" y2="9" stroke="#f47230" stroke-width="3"/></pattern>
+  <pattern id="hatch-C" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#fff"/><line x1="0" y1="0" x2="0" y2="9" stroke="#00b894" stroke-width="3"/></pattern>
+</defs></svg>
 <div id="stage">
 
 <!-- 1 ─────────────────────────────────────────────────────────────── -->
-<section class="slide title-slide">
-  <div class="lanes">
-    <span style="width:260px;background:var(--A)"></span>
-    <span style="width:150px;background:var(--B)"></span>
-    <span style="width:90px;background:var(--C)"></span>
+<section class="slide title-slide" data-section="">
+  <div>
+    <h1>Balance the load or reuse the cache?</h1>
+    <p class="sub">Routing LLM requests across replicas, studied as a makespan scheduling problem</p>
+    <p class="who"><b>Muhammad Burhan Tahir</b><br><span class="muted">CP600 Practical Algorithm Design<br>Wilfrid Laurier University · December 2026</span></p>
   </div>
-  <h1>Balance the load or reuse the cache?</h1>
-  <p class="sub">Routing LLM requests across replicas, studied as a makespan scheduling problem</p>
-  <p class="who"><b>Muhammad Burhan Tahir</b><br><span class="muted">CP600 Practical Algorithm Design · Wilfrid Laurier University · December 2026</span></p>
+  <!-- The talk's 8-request example as earliest finish routes it: solid = cache hit, striped = miss. -->
+  <svg class="title-art" viewBox="0 0 640 430" width="640" height="430" aria-hidden="true">
+    <g font-size="19" fill="#5b6370" text-anchor="end">
+      <text x="92" y="110">replica 0</text><text x="92" y="215">replica 1</text><text x="92" y="320">replica 2</text>
+    </g>
+    <g stroke-width="2.5">
+      <rect x="110" y="78"  width="157" height="64" rx="5" fill="#257de0" stroke="#fff"/>
+      <rect x="270" y="78"  width="117" height="64" rx="5" fill="#257de0" stroke="#fff"/>
+      <rect x="390" y="78"  width="77"  height="64" rx="5" fill="#257de0" stroke="#fff"/>
+      <rect x="470" y="78"  width="77"  height="64" rx="5" fill="#257de0" stroke="#fff"/>
+      <rect x="111" y="184" width="236" height="62" rx="5" fill="url(#hatch-A)" stroke="#257de0"/>
+      <rect x="350" y="183" width="77"  height="64" rx="5" fill="#f47230" stroke="#fff"/>
+      <rect x="111" y="289" width="236" height="62" rx="5" fill="url(#hatch-B)" stroke="#f47230"/>
+      <rect x="350" y="288" width="77"  height="64" rx="5" fill="#00b894" stroke="#fff"/>
+    </g>
+    <g font-size="18" font-weight="700" text-anchor="middle">
+      <text x="188" y="110" fill="#fff">r0</text><text x="328" y="110" fill="#fff">r3</text><text x="428" y="110" fill="#fff">r5</text><text x="508" y="110" fill="#fff">r7</text>
+      <text x="229" y="215" fill="#15171c" stroke="#fff" stroke-width="5" paint-order="stroke">r1</text><text x="388" y="215" fill="#fff">r6</text>
+      <text x="229" y="320" fill="#15171c" stroke="#fff" stroke-width="5" paint-order="stroke">r2</text><text x="388" y="320" fill="#fff">r4</text>
+    </g>
+    <line x1="550" x2="550" y1="52" y2="376" stroke="#15171c" stroke-width="2.5" stroke-dasharray="8 6"/>
+    <text x="566" y="62" font-family="Bahnschrift, Segoe UI, sans-serif" font-size="40" font-weight="600" fill="#15171c">11</text>
+    <text x="110" y="404" font-size="17" fill="#8a929e">8 requests, 3 replicas: the busiest replica sets the finish time</text>
+  </svg>
   <aside class="notes">One question: when an LLM service routes requests, should it balance the load or reuse its caches? About 15 seconds.</aside>
 </section>
 
@@ -141,23 +231,22 @@
       <li>A replica that has processed a prefix <b>keeps it in its cache</b> and skips that work next time.</li>
     </ul>
     <div>
-      <img class="gif" data-src="{{img:figures/routing.gif}}" alt="Requests arriving and being routed to three replicas">
+      <div class="anim" data-panels="ef" role="img" aria-label="Requests arriving and being routed to three replicas"></div>
       <img class="print-only" src="{{img:figures/routing_final.png}}" alt="">
-      <p class="caption">Solid block = cache hit, pays less. Striped = cache miss, pays full price.</p>
     </div>
   </div>
-  <aside class="notes">Walk through the animation: each request has a prefix (colour). Replica 0 caches A, 1 caches B, 2 caches C. Sending an A request to replica 0 is a hit: the block shrinks. Sending it elsewhere is a miss: full price. The router decides where each request goes, one at a time, in arrival order.</aside>
+  <aside class="notes">Press → to route the next request (Play runs them all; after the 8th, → moves on). Each request has a prefix (colour). Replica 0 caches A, 1 caches B, 2 caches C. Sending an A request to replica 0 is a hit: the block shrinks. Sending it elsewhere is a miss: full price. The router decides where each request goes, one at a time, in arrival order.</aside>
 </section>
 
 <!-- 3 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <h1>Two goals that pull in opposite directions</h1>
   <div class="fill" style="flex-direction:column; justify-content:center;">
-    <img class="gif" data-src="{{img:figures/conflict.gif}}" alt="Load-first and cache-first routers on the same requests">
+    <div class="anim" data-panels="ll,pa" role="img" aria-label="Load-first and cache-first routers on the same requests"></div>
     <img class="print-only" src="{{img:figures/conflict_final.png}}" alt="">
-    <p class="caption"><b>Load first:</b> even loads, but only 2 of 8 hits. <b>Cache first:</b> every request a hit, but replica 0 does almost everything. Both finish at <b>14</b>; the best possible is <b>9</b>.</p>
+    <p class="caption reveal"><b>Load first:</b> even loads, but only 2 of 8 hits. <b>Cache first:</b> every request a hit, but replica 0 does almost everything. Both finish at <b>14</b>; the best possible is <b>9</b>.</p>
   </div>
-  <aside class="notes">Same 8 requests, two routers. Load first ignores the cache, so most requests pay full price. Cache first never pays full price but piles everything onto replica 0. Both end at 14. The best routing, which we find by brute force, is 9. The rest of the talk is about getting close to 9 without knowing the future.</aside>
+  <aside class="notes">Press → to route the requests on both sides at once; the conclusion appears after the 8th. Same 8 requests, two routers. Load first ignores the cache, so most requests pay full price. Cache first never pays full price but piles everything onto replica 0. Both end at 14. The best routing, which we find by brute force, is 9. The rest of the talk is about getting close to 9 without knowing the future.</aside>
 </section>
 
 <!-- 4 ─────────────────────────────────────────────────────────────── -->
@@ -177,42 +266,58 @@
 
 <!-- 5 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
-  <h1>Even two replicas are hard</h1>
-  <div class="grid2" style="grid-template-columns: 1fr 1.1fr;">
+  <h1>Proof: routing is NP-hard</h1>
+  <div class="grid2" style="grid-template-columns: 1.2fr 1fr; gap: 56px; align-items: start;">
+    <div class="math">
+      <ol class="proof">
+        <li><b>Decision version.</b> ROUTE: given an instance and a number <i>T</i>, is there a routing with makespan ≤ <i>T</i>?</li>
+        <li><b>ROUTE is in NP.</b> Certificate: the routing itself. Add up each replica's costs and compare the largest with <i>T</i>: O(<i>n</i> + <i>m</i>).</li>
+        <li><b>Reduce PARTITION to ROUTE.</b> Numbers <i>a</i><sub>1</sub> … <i>a<sub>n</sub></i> with sum 2<i>B</i> become <i>m</i> = 2 replicas, one request per number with <i>p<sub>j</sub></i> = <i>a<sub>j</sub></i>, <i>s<sub>j</sub></i> = 0, and <i>T</i> = <i>B</i>. Built in O(<i>n</i>).</li>
+        <li><b>Same answer both ways.</b>
+          <span class="dir">⇒ A subset with sum <i>B</i> goes on replica 0, the rest on replica 1: both loads are <i>B</i>.</span>
+          <span class="dir">⇐ If makespan ≤ <i>B</i>, then <i>L</i><sub>0</sub> + <i>L</i><sub>1</sub> = 2<i>B</i> forces <i>L</i><sub>0</sub> = <i>L</i><sub>1</sub> = <i>B</i>: replica 0's requests are the subset.</span></li>
+      </ol>
+      <p class="qed">So ROUTE is <b>NP&#8209;complete</b> and finding the best routing is <b>NP&#8209;hard</b>, already with no cache and 2&nbsp;replicas. For any <i>m</i>: strongly NP&#8209;hard (from 3&#8209;PARTITION).</p>
+    </div>
     <div>
-      <svg viewBox="0 0 620 230" width="620" height="230" aria-label="Six numbers split into two equal halves">
-        <g font-family="Segoe UI, system-ui, sans-serif" font-size="22" font-weight="700" text-anchor="middle">
-          <text x="0" y="24" text-anchor="start" fill="#5f6670" font-weight="400" font-size="20">numbers</text>
-          <rect x="0"   y="38" width="96" height="46" rx="6" fill="#d9dee5"/><text x="48"  y="69">3</text>
-          <rect x="104" y="38" width="32" height="46" rx="6" fill="#d9dee5"/><text x="120" y="69">1</text>
-          <rect x="144" y="38" width="32" height="46" rx="6" fill="#d9dee5"/><text x="160" y="69">1</text>
-          <rect x="184" y="38" width="64" height="46" rx="6" fill="#d9dee5"/><text x="216" y="69">2</text>
-          <rect x="256" y="38" width="64" height="46" rx="6" fill="#d9dee5"/><text x="288" y="69">2</text>
-          <rect x="328" y="38" width="32" height="46" rx="6" fill="#d9dee5"/><text x="344" y="69">1</text>
-          <text x="0" y="132" text-anchor="start" fill="#5f6670" font-weight="400" font-size="20">replica 0</text>
-          <rect x="110" y="106" width="96" height="40" rx="6" fill="#257de0"/><text x="158" y="134" fill="#fff">3</text>
-          <rect x="210" y="106" width="64" height="40" rx="6" fill="#257de0"/><text x="242" y="134" fill="#fff">2</text>
-          <text x="0" y="192" text-anchor="start" fill="#5f6670" font-weight="400" font-size="20">replica 1</text>
-          <rect x="110" y="166" width="32" height="40" rx="6" fill="#f47230"/><text x="126" y="194" fill="#fff">1</text>
-          <rect x="146" y="166" width="32" height="40" rx="6" fill="#f47230"/><text x="162" y="194" fill="#fff">1</text>
-          <rect x="182" y="166" width="64" height="40" rx="6" fill="#f47230"/><text x="214" y="194" fill="#fff">2</text>
-          <rect x="250" y="166" width="32" height="40" rx="6" fill="#f47230"/><text x="266" y="194" fill="#fff">1</text>
-          <line x1="278" y1="96" x2="278" y2="216" stroke="#191919" stroke-dasharray="6 5" stroke-width="2"/>
-          <text x="296" y="164" text-anchor="start" font-size="20">both 5 = half of 10</text>
+      <!-- Steps 3 and 4 on one PARTITION instance. -->
+      <svg viewBox="0 0 600 440" width="600" height="440" aria-label="A PARTITION instance turned into a routing instance">
+        <g font-family="Segoe UI, system-ui, sans-serif">
+          <text x="0" y="18" font-size="19" fill="#5b6370">PARTITION: 3, 1, 1, 2, 2, 1 (sum 10, so <tspan font-style="italic">B</tspan> = 5)</text>
+          <g font-size="22" font-weight="700" text-anchor="middle" fill="#15171c">
+            <rect x="0"   y="36" width="116" height="48" rx="5" fill="#dde2e8"/><text x="58"  y="68">3</text>
+            <rect x="124" y="36" width="36"  height="48" rx="5" fill="#dde2e8"/><text x="142" y="68">1</text>
+            <rect x="168" y="36" width="36"  height="48" rx="5" fill="#dde2e8"/><text x="186" y="68">1</text>
+            <rect x="212" y="36" width="76"  height="48" rx="5" fill="#dde2e8"/><text x="250" y="68">2</text>
+            <rect x="296" y="36" width="76"  height="48" rx="5" fill="#dde2e8"/><text x="334" y="68">2</text>
+            <rect x="380" y="36" width="36"  height="48" rx="5" fill="#dde2e8"/><text x="398" y="68">1</text>
+          </g>
+          <line x1="30" y1="104" x2="30" y2="150" stroke="#8a929e" stroke-width="2"/>
+          <path d="M22 142 L30 156 L38 142 Z" fill="#8a929e"/>
+          <text x="52" y="124" font-size="19" fill="#15171c"><tspan font-weight="700">Step 3</tspan>: one request per number, <tspan font-style="italic">p</tspan> = number, <tspan font-style="italic">s</tspan> = 0</text>
+          <text x="52" y="148" font-size="19" fill="#15171c"><tspan font-style="italic">m</tspan> = 2 replicas, <tspan font-style="italic">T</tspan> = <tspan font-style="italic">B</tspan> = 5</text>
+          <text x="0" y="214" font-size="19" fill="#5b6370">replica 0</text>
+          <text x="0" y="284" font-size="19" fill="#5b6370">replica 1</text>
+          <g font-size="22" font-weight="700" text-anchor="middle" fill="#fff">
+            <rect x="110" y="190" width="118" height="48" rx="5" fill="#257de0"/><text x="169" y="222">3</text>
+            <rect x="232" y="190" width="78"  height="48" rx="5" fill="#257de0"/><text x="271" y="222">2</text>
+            <rect x="110" y="260" width="38"  height="48" rx="5" fill="#f47230"/><text x="129" y="292">1</text>
+            <rect x="152" y="260" width="38"  height="48" rx="5" fill="#f47230"/><text x="171" y="292">1</text>
+            <rect x="194" y="260" width="78"  height="48" rx="5" fill="#f47230"/><text x="233" y="292">2</text>
+            <rect x="276" y="260" width="34"  height="48" rx="5" fill="#f47230"/><text x="293" y="292">1</text>
+          </g>
+          <line x1="312" y1="176" x2="312" y2="322" stroke="#15171c" stroke-width="2.5" stroke-dasharray="7 5"/>
+          <text x="324" y="190" font-size="20" font-weight="700" fill="#15171c"><tspan font-style="italic">T</tspan> = 5</text>
+          <text x="324" y="218" font-size="19" fill="#15171c">load 5</text>
+          <text x="324" y="288" font-size="19" fill="#15171c">load 5</text>
+          <text x="0" y="370" font-size="19" fill="#15171c"><tspan font-weight="700">Step 4</tspan>: makespan 5 is possible</text>
+          <text x="0" y="396" font-size="19" fill="#15171c">⇔ the numbers split into two halves of 5</text>
         </g>
       </svg>
-      <ul class="points small" style="margin-top:22px">
-        <li>No cache, 2 replicas: makespan = half the total <b>exactly when</b> the numbers split into two equal halves, which is <b>PARTITION</b>.</li>
-        <li>A routing is checked in O(n): the decision version is <b>NP-complete</b>; finding the best is <b>NP-hard</b>.</li>
-        <li>For any number of replicas it is strongly NP-hard (3-PARTITION).</li>
-      </ul>
-    </div>
-    <div>
-      <img src="{{img:figures/growth.png}}" alt="Number of routings brute force must try, m to the power n">
-      <p class="caption">Brute force tries all m<sup>n</sup> routings: each extra request multiplies the work by m.</p>
+      <p class="caption" style="margin-top:4px">With <i>s<sub>j</sub></i> = 0 this is our problem with no cache: a special case. Adding savings cannot make it easier.</p>
     </div>
   </div>
-  <aside class="notes">Reduction: take a PARTITION instance, make each number a request with no saving, two replicas. A routing with makespan half the total exists if and only if the numbers split evenly. Our problem contains this special case, so it is NP-hard; checking a routing is linear, so the decision version is in NP. Strongly NP-hard for general m, which is why the exact DP only exists for a fixed small m. So: exact methods for checking, fast rules for real sizes.</aside>
+  <aside class="notes">About 1:45. Standard four steps. (1) Turn the optimisation into a yes/no question with a target T. (2) In NP: given a routing, checking it is one pass over the requests. (3) Take any PARTITION instance, a known NP-complete problem: numbers that sum to 2B, can they split into two halves of B? Build our instance: two replicas, one request per number, no saving, target B. Linear time. (4) Show the answers match: a split gives makespan B; makespan at most B forces both loads to be exactly B because they add up to 2B, which is a split. So a fast exact router would solve PARTITION fast. NP-complete for the yes/no version, NP-hard to find the best. With m as part of the input it is strongly NP-hard (3-PARTITION), so a pseudo-polynomial DP like ours exists only for a fixed m. Brute force growth is in the backup slides.</aside>
 </section>
 
 <!-- 6 ─────────────────────────────────────────────────────────────── -->
@@ -243,11 +348,12 @@
 <section class="slide">
   <h1>Fast rules, from blind to cache-aware</h1>
   <div class="ladder">
-    <div class="rung"><div class="name">Round-robin, random<span class="sees">sees nothing</span></div><div class="rule">next replica in turn, or a random one</div><div class="time">O(n)</div></div>
-    <div class="rung"><div class="name">Least loaded<span class="sees">sees load</span></div><div class="rule">the replica with the least work so far (Graham)</div><div class="time">O(n·m)</div></div>
-    <div class="rung"><div class="name">Pure affinity<span class="sees">sees cache</span></div><div class="rule">always the home replica</div><div class="time">O(n)</div></div>
-    <div class="rung studied"><div class="name bla">Bounded-load (c)<span class="sees">sees both</span></div><div class="rule">home if load(home) ≤ <b>c × average</b>, else least loaded</div><div class="time">O(n·m)</div></div>
-    <div class="rung mine"><div class="name ours">Earliest finish (k)<span class="sees">sees both</span></div><div class="rule">home if load(home) − min load ≤ <b>k × s</b>, else least loaded</div><div class="time">O(n log m)<br>with a heap</div></div>
+    <div class="rung head"><div>rule</div><div class="sees2"><span>load</span><span>cache</span></div><div>sends each request to</div><div style="text-align:right">time</div></div>
+    <div class="rung"><div class="name">Round-robin, random</div><div class="sees2"><i class="dot"></i><i class="dot"></i></div><div class="rule">the next replica in turn, or a random one</div><div class="time">O(n)</div></div>
+    <div class="rung"><div class="name">Least loaded</div><div class="sees2"><i class="dot on"></i><i class="dot"></i></div><div class="rule">the replica with the least work so far (Graham)</div><div class="time">O(n·m)</div></div>
+    <div class="rung"><div class="name">Pure affinity</div><div class="sees2"><i class="dot"></i><i class="dot on"></i></div><div class="rule">always the home replica</div><div class="time">O(n)</div></div>
+    <div class="rung studied"><div class="name bla">Bounded-load (c)</div><div class="sees2"><i class="dot on"></i><i class="dot on"></i></div><div class="rule">home if load(home) ≤ <b>c × average</b>, else least loaded</div><div class="time">O(n·m)</div></div>
+    <div class="rung mine"><div class="name ours">Earliest finish (k)</div><div class="sees2"><i class="dot on"></i><i class="dot on"></i></div><div class="rule">home if load(home) − min load ≤ <b>k × s</b>, else least loaded</div><div class="time">O(n log m)<br>with a heap</div></div>
   </div>
   <p class="caption">All decide one request at a time, in arrival order. LPT (sort largest first) is left out: it needs requests that have not arrived yet.</p>
   <aside class="notes">Each step adds one piece of information. Bounded-load is from consistent hashing with bounded loads (Mirrokni, Thorup, Zadimoghaddam). Earliest finish: send each request where it would finish first; only home and the emptiest replica can win, so it reduces to: go home unless home leads the emptiest replica by more than the saving. k makes a hit worth more, because every miss adds s to the total work. With a heap and a position table, the emptiest replica costs O(1) to read and O(log m) to update.</aside>
@@ -269,11 +375,16 @@
   <h1>A cache breaks the classic guarantees</h1>
   <div class="grid-wide" style="grid-template-columns: 1.45fr 1fr;">
     <img src="{{img:figures/worst_ratio.png}}" alt="Worst ratio to the best, with and without a cache">
-    <ul class="points small">
-      <li>Without a cache, least loaded is <b>proven</b> within 2 − 1/m of the best (Graham, 1966).</li>
-      <li>With a cache it reached <b>10 ×</b>: the best routing gets a 90 % discount, a cache-blind rule may get none.</li>
-      <li class="ours">Earliest finish never went past <b>2 ×</b> (seen on 300 inputs; not yet proved).</li>
-    </ul>
+    <div>
+      <div class="stats">
+        <div><span class="big">10 ×</span><span class="lab">worst seen for cache-blind rules</span></div>
+        <div><span class="big ours">2 ×</span><span class="lab">worst seen for earliest finish (not yet proved)</span></div>
+      </div>
+      <ul class="points small">
+        <li>Without a cache, least loaded is <b>proven</b> within 2&nbsp;−&nbsp;1/m of the best (Graham, 1966).</li>
+        <li>With a cache, the best routing can get a 90 % discount that a cache-blind rule never gets.</li>
+      </ul>
+    </div>
   </div>
   <aside class="notes">300 random small inputs, worst ratio to the exact best. Grey bars: savings set to zero, the textbook setting, where least loaded stays well inside its guarantee. Purple: with a cache. 10 times comes from alpha = 0.9: the optimum pays 10 % of the work, a cache-blind rule can pay all of it. A guarantee for least loaded with a cache is (2 − 1/m) / (1 − alpha). Earliest finish prices the cache, so it never gives up a big saving for a small gain.</aside>
 </section>
@@ -303,9 +414,9 @@
     <div>
       <table class="map">
         <tr><th></th><th>all prefixes equally popular</th><th>skewed</th><th>one far more popular</th></tr>
-        <tr><th>α = 0.2</th><td class="k3">k = 3<small>1.05 vs 1.06</small></td><td class="k3">k = 3<small>1.04 vs 1.26</small></td><td class="k3">k = 3<small>1.03 vs 1.27</small></td></tr>
-        <tr><th>α = 0.5</th><td class="bla">c = 1.25<small>1.06 vs 1.08</small></td><td class="k3">k = 3<small>1.04 vs 1.23</small></td><td class="k3">k = 3<small>1.03 vs 1.24</small></td></tr>
-        <tr><th>α = 0.8</th><td class="k3">k = 3<small>1.06 vs 1.08</small></td><td class="k3">k = 3<small>1.04 vs 1.25</small></td><td class="k3">k = 3<small>1.05 vs 1.27</small></td></tr>
+        <tr><th>α = 0.2</th><td class="k3"><b>k = 3</b><small>1.05 vs 1.06</small></td><td class="k3"><b>k = 3</b><small>1.04 vs 1.26</small></td><td class="k3"><b>k = 3</b><small>1.03 vs 1.27</small></td></tr>
+        <tr><th>α = 0.5</th><td class="bla"><b>c = 1.25</b><small>1.06 vs 1.08</small></td><td class="k3"><b>k = 3</b><small>1.04 vs 1.23</small></td><td class="k3"><b>k = 3</b><small>1.03 vs 1.24</small></td></tr>
+        <tr><th>α = 0.8</th><td class="k3"><b>k = 3</b><small>1.06 vs 1.08</small></td><td class="k3"><b>k = 3</b><small>1.04 vs 1.25</small></td><td class="k3"><b>k = 3</b><small>1.05 vs 1.27</small></td></tr>
       </table>
       <p class="caption">Winner per setting (winner vs the other), 20 inputs each. <b class="ours">Earliest finish</b> wins 8 of 9; <b class="bla">bounded-load</b> only when every prefix is equally popular and half the work is saved.</p>
     </div>
@@ -343,16 +454,30 @@
 <!-- 13 ────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <h1>What a router should do</h1>
-  <ul class="takeaways" style="margin-top:20px">
+  <ul class="takeaways" style="margin-top:10px">
     <li><b>Price the cache in.</b> Cache-blind balancing was up to 10 × worse than the best.</li>
     <li><b>Compare home with the emptiest replica, not the average.</b> 1.04 × the floor instead of 1.23 ×.</li>
-    <li><b>Fit the slack to the scale, and measure against a lower bound</b> to know how much room is left.</li>
+    <li><b>Fit the slack to the scale, and measure against a lower bound.</b> The best k changed with input size; the floor shows how much room is left.</li>
   </ul>
-  <p style="font-size:44px; font-weight:700; margin-top:auto;">Questions?</p>
+  <p class="closing">Questions?</p>
   <aside class="notes">Three things to remember. Then questions. Likely ones: why is it correct (checks against brute force and Graham's bound), running time (n·m, n log m with a heap), where does it fail (tiny inputs with large k; equal popularity), why measured differs from theory (the bound is a floor, real gaps are smaller).</aside>
 </section>
 
 <!-- Backup slides ─────────────────────────────────────────────────── -->
+<section class="slide">
+  <span class="backup-tag">Backup</span>
+  <h1>Brute force: every request multiplies the work by m</h1>
+  <div class="grid2" style="grid-template-columns: 1.1fr 1fr;">
+    <img src="{{img:figures/growth.png}}" alt="Number of routings brute force must try, m to the power n">
+    <ul class="points small">
+      <li>Each request can go to any of <i>m</i> replicas: <i>m<sup>n</sup></i> routings to try.</li>
+      <li>3 replicas and 12 requests: 531,441 routings; one more request triples it.</li>
+      <li>Used only as the true answer on small inputs, to check every other method.</li>
+    </ul>
+  </div>
+  <aside class="notes">Moved here from the NP-hardness slide.</aside>
+</section>
+
 <section class="slide">
   <span class="backup-tag">Backup</span>
   <h1>Dynamic programming for 2 replicas</h1>
@@ -427,6 +552,7 @@
 
 <div id="progress"><div style="background:var(--A)"></div><div style="background:var(--B)"></div><div style="background:var(--C)"></div></div>
 <div id="pageno"></div>
+<div id="tracker"></div>
 </div>
 <div id="notes"></div>
 
@@ -437,36 +563,192 @@
   const lanes = [...document.querySelectorAll("#progress div")];
   const MAIN = slides.findIndex(s => s.querySelector(".backup-tag"));   // slides before the backups
   let current = 0;
+  // Sections of the talk (slide numbers), shown as short lanes at the top of each slide.
+  const SECTIONS = [["Problem", 2, 5], ["Approach", 6, 8], ["Findings", 9, 11], ["Close", 12, 13]];
+  const tracker = document.getElementById("tracker");
+  tracker.innerHTML = SECTIONS.map(([name]) => `<span>${name}</span>`).join("");
+  function track() {
+    const n = current + 1, spans = [...tracker.children];
+    tracker.classList.toggle("hide", n === 1 || (MAIN > 0 && current >= MAIN));
+    SECTIONS.forEach(([, from, to], k) => {
+      spans[k].classList.toggle("now", n >= from && n <= to);
+      spans[k].classList.toggle("past", n > to);
+    });
+  }
 
   function fit() {                      // scale the 1600 x 900 stage to the window, keeping 16:9
     const s = Math.min(innerWidth / 1600, innerHeight / 900);
     stage.style.transform = `translate(-50%, -50%) scale(${s})`;
   }
 
-  function show(i) {
+  // ───────────── Routing animations (slides 2 and 3) ─────────────
+  // The 8-request example: (prefix, work p, saving s), in arrival order. Same as the notebook.
+  const REQ = [["A", 8, 4], ["A", 6, 3], ["B", 6, 3], ["A", 6, 3], ["C", 4, 2], ["A", 4, 2], ["B", 4, 2], ["A", 4, 2]];
+  const HOME = { A: 0, B: 1, C: 2 };                       // which replica has each prefix cached
+  const COL = { A: "#257de0", B: "#f47230", C: "#00b894" };
+  const cost = (j, r) => HOME[REQ[j][0]] === r ? REQ[j][1] - REQ[j][2] : REQ[j][1];   // hit: p - s, miss: p
+  const argmin = L => L.indexOf(Math.min(...L));          // least-loaded replica (lowest number on ties)
+  const ROUTERS = {
+    ef: { title: "A router sends each request to a replica",
+          pick: (j, L) => { const h = HOME[REQ[j][0]], low = argmin(L);       // earliest finish, k = 1
+                            return L[h] - L[low] <= REQ[j][2] ? h : low; } },
+    ll: { title: "Load first: least-loaded replica", pick: (j, L) => argmin(L) },
+    pa: { title: "Cache first: always the home replica", pick: (j, L) => HOME[REQ[j][0]] },
+  };
+  function plan(key) {                                     // route every request once, up front
+    const L = [0, 0, 0];
+    return REQ.map((_, j) => { const r = ROUTERS[key].pick(j, L), s = { r, start: L[r], c: cost(j, r) }; L[r] += s.c; return s; });
+  }
+
+  // Drawing geometry, in SVG units.
+  const X0 = 150, S = 40, QS = 13, GAP = 6, QY = 80, LY = [170, 250, 330], BH = 44, QH = 32, MOVE_MS = 650;
+  const qx = (j, first) => { let x = X0; for (let i = first; i < j; i++) x += REQ[i][1] * QS + GAP; return x; };
+  const lerp = (a, b, e) => a + (b - a) * e;
+
+  function box(x, y, w, h, prefix, label, kind) {         // kind: "wait" (pale), "hit" (solid), "miss" (striped)
+    const fill = kind === "miss" ? `url(#hatch-${prefix})` : COL[prefix];
+    const extra = kind === "wait" ? ' fill-opacity=".42" stroke="#fff"' : kind === "hit" ? ' stroke="#fff"' : ` stroke="${COL[prefix]}"`;
+    return `<rect x="${x}" y="${y - h / 2}" width="${w}" height="${h}" rx="5" fill="${fill}"${extra} stroke-width="2"/>` +
+           `<text x="${x + w / 2}" y="${y}" class="bl ${kind === "hit" ? "light" : "dark"}">${label}</text>`;
+  }
+
+  function drawPanel(p, a) {
+    const f = a.placed, e = a.moving ? a.e : 0, n = REQ.length;
+    let o = `<text x="0" y="22" class="ttl" style="dominant-baseline:auto">${p.title}</text>`;
+    const L = [0, 0, 0];
+    for (let j = 0; j < f; j++) L[p.steps[j].r] += p.steps[j].c;
+    for (let r = 0; r < 3; r++) {                          // lanes, labelled with the prefix each replica caches
+      const prefix = Object.keys(HOME).find(k => HOME[k] === r);
+      o += `<text x="${X0 - 16}" y="${LY[r] - 9}" class="lbl">Replica ${r}</text>` +
+           `<text x="${X0 - 16}" y="${LY[r] + 15}" class="cache" fill="${COL[prefix]}">caches ${prefix}</text>` +
+           `<line x1="${X0}" x2="${X0 + 14.6 * S}" y1="${LY[r] + BH / 2 + 5}" y2="${LY[r] + BH / 2 + 5}" stroke="#e3e6ea" stroke-width="1.5"/>`;
+    }
+    const firstWaiting = a.moving ? f + 1 : f;             // requests still waiting, in a row above the lanes
+    if (firstWaiting < n) o += `<text x="${X0 - 16}" y="${QY}" class="wait">waiting</text>`;
+    for (let j = firstWaiting; j < n; j++)
+      o += box(a.moving ? lerp(qx(j, f), qx(j, f + 1), e) : qx(j, f), QY, REQ[j][1] * QS, QH, REQ[j][0], `r${j}`, "wait");
+    for (let j = 0; j < f; j++) {                          // requests already routed
+      const s = p.steps[j];
+      o += box(X0 + s.start * S, LY[s.r], s.c * S, BH, REQ[j][0], `r${j}`, HOME[REQ[j][0]] === s.r ? "hit" : "miss");
+    }
+    if (a.moving) {                                        // the request in flight: shrinks if it is a hit
+      const s = p.steps[f], hit = HOME[REQ[f][0]] === s.r;
+      o += box(lerp(X0, X0 + s.start * S, e), lerp(QY, LY[s.r], e), lerp(REQ[f][1] * QS, s.c * S, e), lerp(QH, BH, e),
+               REQ[f][0], `r${f}`, e > 0.6 ? (hit ? "hit" : "miss") : "wait");
+    }
+    for (let r = 0; r < 3; r++) o += `<text x="${X0 + L[r] * S + 10}" y="${LY[r]}" class="num">${L[r]}</text>`;
+    if (f === n && !a.moving) {                            // finished: mark the busiest replica (the makespan)
+      const ms = Math.max(...L), hits = p.steps.filter((s, j) => HOME[REQ[j][0]] === s.r).length;
+      o += `<line x1="${X0 + ms * S}" x2="${X0 + ms * S}" y1="${LY[0] - BH / 2 - 8}" y2="${LY[2] + BH / 2 + 8}" stroke="#191919" stroke-width="2" stroke-dasharray="7 5"/>` +
+           `<text x="${X0}" y="395" class="note" fill="#191919">busiest replica: ${ms}   ·   cache hits: ${hits} of ${n}</text>`;
+    } else if (f > 0 && !a.moving) {                       // what just happened to the last request
+      const j = f - 1, s = p.steps[j], hit = HOME[REQ[j][0]] === s.r;
+      o += `<text x="${X0}" y="395" class="note" fill="${hit ? COL[REQ[j][0]] : "#191919"}">r${j} (prefix ${REQ[j][0]}) → replica ${s.r}: ` +
+           (hit ? `cache hit, pays ${s.c} instead of ${REQ[j][1]}` : `cache miss, pays the full ${REQ[j][1]}`) + `</text>`;
+    }
+    p.svg.innerHTML = o;
+  }
+
+  class Anim {
+    constructor(el) {
+      this.slide = el.closest(".slide");
+      const keys = el.dataset.panels.split(",");
+      const wrap = document.createElement("div");
+      wrap.className = "anim-panels" + (keys.length > 1 ? " two" : "");
+      this.panels = keys.map(k => {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 800 415");
+        wrap.appendChild(svg);
+        return { title: ROUTERS[k].title, steps: plan(k), svg };
+      });
+      const bar = document.createElement("div");
+      bar.className = "anim-bar";
+      bar.innerHTML = `<button data-act="play">▶ Play</button><button data-act="step">Step</button>` +
+        `<button data-act="reset">↺ Restart</button><span class="count"></span>` +
+        `<span class="legend"><span><i class="chip wait"></i>waiting</span><span><i class="chip"></i>cache hit (pays p − s)</span>` +
+        `<span><i class="chip miss"></i>cache miss (pays p)</span></span>`;
+      bar.addEventListener("click", ev => {
+        const b = ev.target.closest("button"); if (!b) return;
+        ({ play: () => this.togglePlay(), step: () => { this.stopPlay(); this.step(); }, reset: () => this.reset() })[b.dataset.act]();
+        b.blur();
+      });
+      el.append(wrap, bar);
+      this.playBtn = bar.querySelector('[data-act="play"]');
+      this.count = bar.querySelector(".count");
+      this.placed = 0; this.moving = false; this.e = 0; this.timer = null;
+      this.draw();
+    }
+    get done() { return this.placed === REQ.length && !this.moving; }
+    draw() {
+      this.panels.forEach(p => drawPanel(p, this));
+      this.count.textContent = `${this.placed} of ${REQ.length} routed`;
+      this.slide.querySelectorAll(".reveal").forEach(r => r.classList.toggle("on", this.done));
+    }
+    step() {                                               // route the next request (animated); false if none left
+      if (this.moving) this.land();
+      if (this.placed >= REQ.length) return false;
+      this.moving = true;
+      const t0 = performance.now();
+      const tick = now => {
+        if (!this.moving) return;
+        const t = Math.min((now - t0) / MOVE_MS, 1);
+        this.e = t * t * (3 - 2 * t);                      // smooth start and stop
+        if (t < 1) { this.draw(); this.raf = requestAnimationFrame(tick); } else this.land();
+      };
+      this.raf = requestAnimationFrame(tick);
+      return true;
+    }
+    land() { cancelAnimationFrame(this.raf); this.moving = false; this.e = 0; this.placed++; this.draw(); if (this.done) this.stopPlay(); }
+    togglePlay() {
+      if (this.timer) return this.stopPlay();
+      if (this.done) this.reset();
+      this.step();
+      this.timer = setInterval(() => { if (!this.step()) this.stopPlay(); }, 1000);
+      this.playBtn.textContent = "❚❚ Pause";
+    }
+    stopPlay() { clearInterval(this.timer); this.timer = null; this.playBtn.textContent = "▶ Play"; }
+    reset() { this.stopPlay(); cancelAnimationFrame(this.raf); this.moving = false; this.placed = 0; this.draw(); }
+    finish() { this.stopPlay(); cancelAnimationFrame(this.raf); this.moving = false; this.placed = REQ.length; this.draw(); }
+  }
+  const anims = new Map([...document.querySelectorAll(".anim")].map(el => [el.closest(".slide"), new Anim(el)]));
+
+  // → / click: route the next request while the slide's animation is unfinished, otherwise next slide.
+  function forward() {
+    const a = anims.get(slides[current]);
+    if (a && !a.done) { a.stopPlay(); a.step(); } else show(current + 1);
+  }
+
+  function show(i, fromBehind = false) {
+    const prev = anims.get(slides[current]); if (prev) prev.stopPlay();
     current = Math.max(0, Math.min(slides.length - 1, i));
     slides.forEach((s, k) => s.classList.toggle("active", k === current));
-    // Restart the animations on the slide being shown (clearing src first makes the GIF start over).
-    slides[current].querySelectorAll("img.gif").forEach(img => { img.src = ""; img.src = img.dataset.src; });
+    // Entering an animated slide: start empty; coming back from the next slide: show it finished.
+    const a = anims.get(slides[current]); if (a) fromBehind ? a.finish() : a.reset();
     const total = MAIN > 0 ? MAIN : slides.length;
     const done = Math.min(current + 1, total) / total;
     lanes.forEach((l, k) => l.style.width = `${100 * Math.min(1, done * (1 + 0.12 * k))}%`);
     document.getElementById("pageno").textContent = current < total ? `${current + 1} / ${total}` : "backup";
+    track();
     const n = slides[current].querySelector("aside.notes");
     notes.innerHTML = `<b>Slide ${current + 1}.</b> ` + (n ? n.innerHTML : "");
     history.replaceState(null, "", `#${current + 1}`);
   }
 
   addEventListener("keydown", e => {
-    if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { show(current + 1); e.preventDefault(); }
-    else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { show(current - 1); e.preventDefault(); }
+    if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { forward(); e.preventDefault(); }
+    else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { if (current > 0) show(current - 1, true); e.preventDefault(); }
+    else if (e.key === "p" || e.key === "P") { const a = anims.get(slides[current]); if (a) a.togglePlay(); }
+    else if (e.key === "r" || e.key === "R") { const a = anims.get(slides[current]); if (a) a.reset(); }
     else if (e.key === "Home") show(0);
     else if (e.key === "End") show(MAIN > 0 ? MAIN - 1 : slides.length - 1);
     else if (e.key === "n" || e.key === "N") notes.classList.toggle("show");
   });
-  addEventListener("click", e => { if (!e.target.closest("#notes")) show(current + (e.clientX > innerWidth / 3 ? 1 : -1)); });
+  addEventListener("click", e => {
+    if (e.target.closest("#notes, .anim-bar")) return;   // the animation buttons handle their own clicks
+    if (e.clientX > innerWidth / 3) forward(); else if (current > 0) show(current - 1, true);
+  });
   addEventListener("resize", fit);
-  // Printing: load every GIF's last frame is handled by the print-only PNGs; nothing to do here.
+  // Printing: the animations are hidden and their last frame (a PNG) is printed instead.
   fit();
   show((parseInt(location.hash.slice(1)) || 1) - 1);
 </script>

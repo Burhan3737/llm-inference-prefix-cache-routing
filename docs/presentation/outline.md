@@ -13,7 +13,7 @@ experiments confirm what the example suggests.
 | 2 | Motivation | LLM services run many copies of a model; requests share long prefixes (system prompts), and a replica that has cached a prefix skips that work | **running animation**: requests arrive and are routed to 3 replicas; hits shrink, misses do not | 1:15 |
 | 3 | The conflict | Load first spreads work but loses the cache; cache first keeps the cache but overloads one replica | **running animation**, two routers side by side on the same stream | 1:00 |
 | 4 | The model | m replicas, n requests; request j has work p_j, saving s_j on its home replica; goal: smallest makespan (the busiest replica) | the 8-request example as a diagram; assumptions in one footer line | 1:00 |
-| 5 | Why it is hard | With no cache and 2 replicas, it is already PARTITION (NP-complete); brute force tries m^n routings | the reduction picture + brute-force growth figure | 1:15 |
+| 5 | Proof: NP-hard | Four steps: decision version (ROUTE, target T); in NP (check a routing in O(n + m)); reduce PARTITION (m = 2, p_j = a_j, s_j = 0, T = B); answers match both ways. So NP-complete, and NP-hard to find the best; strongly NP-hard for general m (3-PARTITION) | numbered proof steps + the reduction on 3, 1, 1, 2, 2, 1 | 1:45 |
 | 6 | How we measure | Three yardsticks: brute force (tiny inputs), DP for 2 replicas (pseudo-polynomial), a lower bound (any size; our cache-aware part makes it tight far more often) | three small boxes: what each gives, its cost, its limit | 1:15 |
 | 7 | The rules, built up | Ignore everything → load only → cache only → both: round-robin, least loaded, pure affinity, bounded-load (c), earliest finish (k) | a ladder: one line and one running time per rule | 1:30 |
 | 8 | One example, every rule | Load-only and cache-only both get 14; bounded-load and earliest finish get 11; the best is 9 | `03_rules_on_example.png` (cut to 4–5 panels) | 1:15 |
@@ -22,9 +22,9 @@ experiments confirm what the example suggests.
 | 11 | Finding 3: which rule, when | Large inputs: earliest finish k = 3 is 1.04 × the floor, bounded-load 1.23, least loaded 1.43; bounded-load won only 1 of 9 settings (every prefix equally popular, half the work saved) | scoreboard bars + the alpha × skew map | 1:30 |
 | 12 | Limitations and next steps | What the model leaves out, and what would come next | short list (below) | 1:00 |
 | 13 | Takeaways | What a router designer should do with this | three lines | 0:45 |
-|   | Backup | DP table, lower bound (cache-aware part), heap version, batching numbers, definitions of c and k | | |
+|   | Backup | brute-force growth (m^n), DP table, lower bound (cache-aware part), heap version, batching numbers, definitions of c and k | | |
 
-Total about 14:30, leaving a little room.
+Total about 15:00. If it runs long, shorten slide 6 (yardsticks) to 1:00.
 
 ## Where the limitations go
 
