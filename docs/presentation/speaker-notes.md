@@ -1,0 +1,145 @@
+# Speaker notes
+
+What to say over each slide. The slides carry only the key line; the explanation is spoken. About 15 minutes.
+`build_slides.py` copies each slide's bullets into the deck's speaker notes (press N while presenting), so
+edit them here.
+
+## 1. Balance the load or reuse the cache? (0:15)
+
+- One question for the next fifteen minutes: when an LLM service routes requests to its replicas, should it
+  balance the load, or send each request where its prompt is already cached?
+
+## 2. Where a request goes decides what it costs (1:15)
+
+- A service runs several copies of the same model: replicas.
+- Before a model answers, it must process the whole prompt. This is the prefill step, and it costs compute in
+  proportion to the prompt's length.
+- Many prompts start with the same long text: the product's system prompt, few-shot examples, the chat so far.
+- A replica keeps what it has already processed, in its KV cache. A request whose prefix is cached there skips
+  that part: it costs p − s instead of p. On any other replica it pays the full p.
+- So the router does not just decide where work waits; it changes how much work there is.
+- To be clear about scope: we take the caches as given. The problem is routing, not caching.
+- Animation: press → to route each request (P plays them all). Colour is the prefix; replica 0 caches A, 1
+  caches B, 2 caches C. A solid block is a hit and shrinks; a striped block is a miss and pays full price.
+- Transition: "Let me write that down precisely."
+
+## 3. The problem (1:00)
+
+- m replicas, n requests. Request j has work p_j and a prefix. On its prefix's home replica it costs
+  p_j − s_j; anywhere else, p_j.
+- The goal is the makespan: the total work on the busiest replica, as small as possible.
+- With no cache, all s_j = 0, this is the classic problem of scheduling jobs on identical machines.
+- Footer: these are the assumptions the results depend on. The full list comes near the end.
+- Transition: "First question: can we just solve it exactly?"
+
+## 4. Proof: routing is NP-hard (1:45)
+
+- No: it is NP-hard. The proof follows the standard four steps.
+- Step 1: turn the optimisation into a yes/no question. ROUTE(T): is there a routing with makespan at most T?
+- Step 2: ROUTE is in NP. The certificate is the routing; add up each replica's costs and compare the largest
+  with T. That is O(n + m).
+- Step 3: reduce PARTITION, which is known to be NP-complete: can numbers with sum 2B be split into two halves
+  of B? Build our instance in O(n): two replicas, one request per number, p_j = a_j, no saving, T = B.
+- Step 4: the answers match.
+  - Forward: an equal split puts B on each replica, so the makespan is B.
+  - Backward: with no saving, the two loads always add up to 2B. If both are at most B, both must be exactly
+    B, and replica 0's requests are the split.
+- Right side: the same steps on 3, 1, 1, 2, 2, 1. The sum is 10, so B = 5, and the routing 3, 2 against
+  1, 1, 2, 1 is exactly the split.
+- Conclusion: a fast exact router would solve PARTITION fast. ROUTE is NP-complete; finding the best routing
+  is NP-hard, already with no cache and two replicas. With savings it is only more general.
+- With m as part of the input it is strongly NP-hard (from 3-PARTITION). That is why our exact DP exists only
+  for a fixed m.
+- Transition: "So for real sizes we use fast rules. But then we need a way to judge them."
+
+## 5. How we judge a routing (1:15)
+
+- Three yardsticks, from exact to scalable.
+- Brute force tries all m^n routings. It gives the true best, up to about 12 requests.
+- The DP for two replicas keeps, for each load on replica 0, the smallest possible load on replica 1. Its size
+  is n times the total work W: pseudo-polynomial, about a second for 1,000 requests.
+- The lower bound is a floor no routing can go below. It takes the largest of the average load, the largest
+  request, and our cache-aware bound. On small inputs it equals the best 57 % of the time; the average alone,
+  24 %.
+- Large inputs are judged against this floor, so the real gap to the best can only be smaller.
+- Transition: "Now the rules themselves."
+
+## 6. Fast rules, from blind to cache-aware (1:30)
+
+- Read the ladder top to bottom: each rule sees one more thing.
+- Round-robin and random see nothing. Least loaded sees only load: Graham's list scheduling. Pure affinity sees
+  only the cache: always home.
+- The last two see both.
+  - Bounded-load, from the consistent-hashing literature: go home if home is at most c times the average load,
+    otherwise least loaded.
+  - Earliest finish, the rule we propose: go home unless home is ahead of the emptiest replica by more than k
+    savings. Only home and the emptiest replica can ever finish first, so that is the whole rule.
+- All decide one request at a time, in arrival order. With a heap, earliest finish runs in O(n log m).
+- LPT is left out: it sorts largest first, which needs requests that have not arrived yet.
+- Transition: "Why do we need rules that see both?"
+
+## 7. Why a rule must see both load and cache (1:00)
+
+- Press → to route both sides at once.
+- Left, least loaded: perfectly balanced, but only 2 of 8 hits. Six requests pay full price, so there is more
+  work in total.
+- Right, pure affinity: every request is a hit, but replica 0 gets all the A requests, 14 units.
+- Both finish at 14. The best routing, from brute force, is 9.
+- Each signal on its own fails. The two-signal rules look for the middle ground: stay home while home is not
+  too far ahead.
+
+## 8. One example, every rule (1:15)
+
+- The bold number on each panel is the makespan.
+- Load only and cache only: 14. Bounded-load and earliest finish: 11. Best: 9.
+- Nobody reaches 9. The best routing keeps r1 at home and gives up r3 and r7 instead. That only pays off
+  because of requests that come later, which an arrival-order rule cannot know.
+- Transition: "That is one example. Now 300 of them."
+
+## 9. A cache breaks the classic guarantees (1:00)
+
+- Proposal question 1: how far from the best can a rule be?
+- 300 random small inputs, each compared with the exact best. We report the worst ratio seen.
+- Without a cache, least loaded is proven within 2 − 1/m of the best (Graham, 1966).
+- With a cache, cache-blind rules reached 10 times the best. With 90 % saved, the best routing pays a tenth of
+  the work; a rule that ignores the cache can pay all of it.
+- Earliest finish never went past 2 times. That is observed, not proved.
+- Transition: "Both two-signal rules have a knob. What should it measure?"
+
+## 10. One knob, but what should it measure? (1:30)
+
+- Both knobs slide between least loaded and always-home.
+- c, for bounded-load, is a percentage of the average. Below 1 it acts like least loaded; at 2 or more, like
+  always-home. The sweet spot is narrow, 1 to 1.25, and even then home ends 25 % above average.
+- k, for earliest finish, is a number of savings. With k = 3 it is 1.04 times the floor on 1,000 requests.
+- On 8 requests, a lead of 3 savings is most of a replica's load, so k = 3 waits too long; k = 1 or 2 is best.
+- So the slack must fit the scale of the input.
+
+## 11. Which rule, when (1:30)
+
+- Large inputs: 1,000 requests, 4 replicas, each compared with the lower bound.
+- Left: earliest finish with k = 3 is 1.04 times the floor, bounded-load 1.23, least loaded 1.43.
+- More hits is not the same as a smaller makespan. Bounded-load gets 88 % hits but lets home sit 25 % above
+  average.
+- Right: the winner over the saving alpha and how skewed prefix popularity is. Earliest finish wins 8 of 9.
+- Bounded-load wins only when every prefix is equally popular and half the work is saved: then always-home is
+  already balanced.
+
+## 12. Limitations and next steps (1:00)
+
+- Be upfront. The biggest gap is time: in a real system queues drain, so load means work still waiting.
+- One fixed home per prefix, the same saving share for every hit, synthetic inputs.
+- Large inputs are judged against a floor, and the 2 times for earliest finish is observed, not proved.
+- Next: simulate arrivals over time on a real trace (proposal question 3), a slack that scales with the load,
+  a proof of the bound, and batching, which helped when each replica got only a few requests at a time.
+
+## 13. What a router should do (0:45)
+
+- Three things to remember.
+- Price the cache in: cache-blind balancing was up to 10 times worse than the best.
+- Compare home with the emptiest replica, not with the average: 1.04 times the floor instead of 1.23.
+- Fit the slack to the scale, and measure against a lower bound so you know how much room is left.
+- Thank you. Questions?
+- Likely questions: why is it correct (checked against brute force and Graham's bound); running time (n·m, or
+  n log m with a heap); where it fails (tiny inputs with a large k; equal popularity); why measured results
+  differ from theory (the bound is a floor, so real gaps are smaller).

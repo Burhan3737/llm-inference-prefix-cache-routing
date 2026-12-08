@@ -8,7 +8,7 @@ findings.
 `slides.html` is the whole deck in one file (all images embedded). Open it in a browser.
 
 - → / Space: next slide · ←: back · Home / End: first / last main slide
-- Slides 2 and 3 (routing animations): → routes the next request; after the 8th, → moves on.
+- Slides 2 and 7 (routing animations): → routes the next request; after the 8th, → moves on.
   P = play / pause, R = restart, or use the buttons under the animation. Coming back with ← shows it finished.
 - N: speaker notes · F11: full screen
 - Ctrl+P: one slide per page (animations print as their last frame)
@@ -18,6 +18,7 @@ findings.
 | File | What it is |
 |---|---|
 | `outline.md` | slide plan: message, visual and time per slide |
+| `speaker-notes.md` | what to say over each slide; copied into the deck's notes (N) when it is built |
 | `slides_src.html` | slide text and layout (edit this) |
 | `make_animations.py` | the animations' last frames (`figures/*_final.png`, used when printing) and GIF versions |
 | `make_figures.py` | the other figures in `figures/`, sized for slides |
@@ -33,4 +34,4 @@ From the repository root:
 .venv/Scripts/python docs/presentation/build_slides.py
 ```
 
-Only the last step is needed when just the slide text changes.
+Only the last step is needed when just the slide text or the speaker notes change.
