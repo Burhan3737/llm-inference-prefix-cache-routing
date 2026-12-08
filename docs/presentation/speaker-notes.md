@@ -9,7 +9,16 @@ edit them here.
 - One question for the next fifteen minutes: when an LLM service routes requests to its replicas, should it
   balance the load, or send each request where its prompt is already cached?
 
-## 2. Where a request goes decides what it costs (1:15)
+## 2. The problem (1:00)
+
+- m replicas, n requests. Request j has work p_j and a prefix. On its prefix's home replica it costs
+  p_j − s_j; anywhere else, p_j.
+- The goal is the makespan: the total work on the busiest replica, as small as possible.
+- With no cache, all s_j = 0, this is the classic problem of scheduling jobs on identical machines.
+- Footer: these are the assumptions the results depend on. The full list comes near the end.
+- Transition: "Why does the replica change the cost? Because of what LLM servers cache."
+
+## 3. Where a request goes decides what it costs (1:15)
 
 - A service runs several copies of the same model: replicas.
 - Before a model answers, it must process the whole prompt. This is the prefill step, and it costs compute in
@@ -21,15 +30,6 @@ edit them here.
 - To be clear about scope: we take the caches as given. The problem is routing, not caching.
 - Animation: press → to route each request (P plays them all). Colour is the prefix; replica 0 caches A, 1
   caches B, 2 caches C. A solid block is a hit and shrinks; a striped block is a miss and pays full price.
-- Transition: "Let me write that down precisely."
-
-## 3. The problem (1:00)
-
-- m replicas, n requests. Request j has work p_j and a prefix. On its prefix's home replica it costs
-  p_j − s_j; anywhere else, p_j.
-- The goal is the makespan: the total work on the busiest replica, as small as possible.
-- With no cache, all s_j = 0, this is the classic problem of scheduling jobs on identical machines.
-- Footer: these are the assumptions the results depend on. The full list comes near the end.
 - Transition: "First question: can we just solve it exactly?"
 
 ## 4. Proof: routing is NP-hard (1:45)
@@ -71,11 +71,11 @@ edit them here.
 - And the floor is usually tight: on small inputs it equals the best 57 % of the time (the average alone only
   24 %), and on 2 replicas, where the DP still gives the exact best at 1,000 requests, it matched it on all
   9 inputs.
-- Transition: "Here is how the floor is computed, on the example from slide 2."
+- Transition: "Here is how the floor is computed, on the example from slide 3."
 
 ## 6. How the floor is computed: the 8-request example (1:15)
 
-- Same 8 requests as slide 2, 3 replicas. The best routing, from brute force, finishes at 9.
+- Same 8 requests as slide 3, 3 replicas. The best routing, from brute force, finishes at 9.
 - Start from the cheapest a request can ever be: its hit cost, p − s, when it runs on its home replica.
   Added up: 4 + 3 + 3 + 3 + 2 + 2 + 2 + 2 = 21.
 - Bound 1, the average: 21 units of work shared by 3 replicas. Even perfectly balanced, some replica gets at
@@ -122,7 +122,7 @@ edit them here.
 
 ## 8. Blind rules: no load, no cache (0:45)
 
-- Same 8 requests as slide 2, two rules that look at nothing. The number above each waiting request is its full cost.
+- Same 8 requests as slide 3, two rules that look at nothing. The number above each waiting request is its full cost.
 - Press → to route both sides at once.
 - Left, round-robin: replica 0, 1, 2, 0, 1, 2, … It ignores load and cache, so only 2 of 8 requests land on
   their home replica by chance. Ends at 14.

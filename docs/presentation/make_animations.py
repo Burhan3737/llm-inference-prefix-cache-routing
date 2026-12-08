@@ -2,7 +2,7 @@
 
 Run from the repository root:   .venv/Scripts/python docs/presentation/make_animations.py
 Writes to docs/presentation/figures/:
-  routing.gif   one router (earliest finish) on the 8-request example      -> slide 2 (motivation)
+  routing.gif   one router (earliest finish) on the 8-request example      -> slide 3 (motivation)
   blind.gif     round-robin vs random (one fixed draw) on the same requests -> slide 8 (blind rules)
   conflict.gif  least loaded vs pure affinity on the same requests, side by side -> slide 9 (why both signals)
   split.gif     bounded-load vs earliest finish on five requests that split them -> slide 10 (the two rules)

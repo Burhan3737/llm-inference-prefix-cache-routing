@@ -253,6 +253,21 @@
 
 <!-- 2 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
+  <h1>The problem</h1>
+  <div class="grid-wide" style="grid-template-columns: 1.1fr 1fr;">
+    <img src="{{img:figures/model.png}}" alt="Requests, a router and three replicas, each caching one prefix">
+    <ul class="points">
+      <li><b>m</b> replicas, <b>n</b> requests; request <i>j</i> has work <b>p<sub>j</sub></b> and a prefix.</li>
+      <li>On its prefix's <b>home</b> replica it costs <b>p<sub>j</sub> − s<sub>j</sub></b> (a hit); anywhere else, <b>p<sub>j</sub></b>.</li>
+      <li>Goal: make the <b>busiest replica's total</b> (the makespan) as small as possible.</li>
+    </ul>
+  </div>
+  <p class="footer-note"><b>Assumptions:</b> every request is known at the start and nothing finishes while routing · each prefix has one fixed home · a hit saves the same share α of the work (α = 0.5 here) · rules decide in arrival order.</p>
+  <aside class="notes">The formal model. The saving s_j is at most alpha times p_j. With no cache (all savings zero) this is the classic problem of scheduling jobs on identical machines. Point at the footer: these are the assumptions the results depend on; the full list comes near the end.</aside>
+</section>
+
+<!-- 3 ─────────────────────────────────────────────────────────────── -->
+<section class="slide">
   <h1>Where a request goes decides what it costs</h1>
   <div class="grid-wide" style="grid-template-columns: 0.72fr 1.4fr; gap:44px;">
     <ul class="points mid">
@@ -266,21 +281,6 @@
     </div>
   </div>
   <aside class="notes">About 1:15. The cost of a request is mostly processing its prompt. Many prompts share a long beginning (the product's system prompt, few-shot examples, the chat so far). A replica that has processed that beginning keeps it (KV cache) and can skip it next time, but only on that replica. So the router's choice changes the work itself, not just where it waits. Animation: press → to route each request (P plays them all). Colour = prefix; replica 0 caches A, 1 caches B, 2 caches C. A hit shrinks the block (pays p − s); a miss pays the full p. This router is earliest finish, one of the rules compared later. We take the caches as given and study only where to send each request.</aside>
-</section>
-
-<!-- 3 ─────────────────────────────────────────────────────────────── -->
-<section class="slide">
-  <h1>The problem</h1>
-  <div class="grid-wide" style="grid-template-columns: 1.1fr 1fr;">
-    <img src="{{img:figures/model.png}}" alt="Requests, a router and three replicas, each caching one prefix">
-    <ul class="points">
-      <li><b>m</b> replicas, <b>n</b> requests; request <i>j</i> has work <b>p<sub>j</sub></b> and a prefix.</li>
-      <li>On its prefix's <b>home</b> replica it costs <b>p<sub>j</sub> − s<sub>j</sub></b> (a hit); anywhere else, <b>p<sub>j</sub></b>.</li>
-      <li>Goal: make the <b>busiest replica's total</b> (the makespan) as small as possible.</li>
-    </ul>
-  </div>
-  <p class="footer-note"><b>Assumptions:</b> every request is known at the start and nothing finishes while routing · each prefix has one fixed home · a hit saves the same share α of the work (α = 0.5 here) · rules decide in arrival order.</p>
-  <aside class="notes">The formal model. The saving s_j is at most alpha times p_j. With no cache (all savings zero) this is the classic problem of scheduling jobs on identical machines. Point at the footer: these are the assumptions the results depend on; the full list comes near the end.</aside>
 </section>
 
 <!-- 4 ─────────────────────────────────────────────────────────────── -->
