@@ -172,10 +172,16 @@ edit them here.
 ## 12. Seeing load and cache gets close to the best (1:15)
 
 - Proposal question 1: how far from the best are the rules?
-- The inputs: every combination of 2–4 replicas, 1–5 prefixes, three popularity skews (from all equal to one
-  prefix far more common), three size distributions, and five kinds of saving: the same 30, 50 or 90 % for
-  every hit, a different share per prefix, or a different share per request. Five seeds each: 540 settings,
-  2,700 inputs, 9 to 14 requests, the most we can still solve exactly.
+- The inputs, listed on the right. Every combination of:
+  - replicas: 2, 3 or 4 (with 14, 10 or 9 requests, the most brute force can still solve exactly);
+  - prefixes: 1, 2, 3 or 5;
+  - popularity: with 3 prefixes, all equal (33 % each), skewed (A 55 %, B 27 %, C 18 %) or one far more
+    common (A 73 %);
+  - sizes: all 5; any whole number from 1 to 10; or heavy, where half the requests are 1–2 units and 1 in 8 is
+    10 or more, up to 100 (for example 24, 1, 11, 1, 4, 3, 22, 1, 1, 6);
+  - savings: the same 30, 50 or 90 % on every hit; each prefix its own share between 10 and 90 %; or each
+    request its own share between 0 and 90 %.
+  - 3 × 4 × 3 × 3 × 5 = 540 settings, 5 random inputs each: 2,700 inputs.
 - Each bar is a rule's makespan divided by the exact best, averaged over all 2,700 inputs. 1 is the best.
 - Read left to right: random 2.01 and round-robin 1.90 see nothing. Pure affinity 1.64 and least loaded 1.60
   see one signal each. Bounded-load sees both: 1.34. Earliest finish: 1.18 with k = 3 and 1.10 with k = 1,
