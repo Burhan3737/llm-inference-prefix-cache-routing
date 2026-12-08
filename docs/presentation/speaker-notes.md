@@ -128,6 +128,8 @@ edit them here.
   the same run every time: 2 of 8 hits, ends at 16. Over all 3^8 = 6,561 possible random routings of these
   requests the average makespan is 18.6 and the average number of hits is 2.7 (1 in 3 by chance).
 - The best routing is 9. Seeing nothing costs both balance and cache hits.
+- Time, in the titles: the cost of routing all n requests. Both are O(n): each request is one step,
+  either "the next replica in turn" or one random number. They never look at the loads.
 - Transition: "What if a rule sees one signal: only load, or only the cache?"
 
 ## 9. Why a rule must see both load and cache (1:00)
@@ -140,6 +142,9 @@ edit them here.
 - Each signal on its own fails. The two-signal rules look for the middle ground: stay home while home is not
   too far ahead. Next: how each of them decides what "too far" means.
 
+- Time: least loaded is O(n log m). It needs the emptiest replica every time; a heap keeps it on top, and
+  after each request only one replica's load changes, which costs log m to fix. Pure affinity is O(n): it only
+  looks up the prefix's home.
 ## 10. How the two rules weigh load against cache (1:30)
 
 - Both rules answer one question for every request: stay home and take the hit, or go to the emptiest replica
@@ -161,6 +166,9 @@ edit them here.
   emptiest replica (6), and never looked at how much r4 saves.
 - A larger k values a hit more, because every miss adds s to the total work: with k = 2 the allowed lead would
   be 6, and r4 would have stayed home too.
+- Time: both O(n log m). Each request needs home's load (one lookup) and the emptiest replica (top of a
+  heap); bounded-load also needs the average, which is just a running total ÷ m. Then one heap update, log m.
+  So the better rule costs no more time than least loaded.
 - Transition: "Both rules have a knob. What should it measure, and which rule wins on large inputs?"
 
 ## 11. Large inputs: what the knob should measure (1:30)
@@ -179,6 +187,7 @@ edit them here.
   already balanced, and the rule that stays home most does well. The full map is in the backup slides.
 - On the same large inputs: earliest finish k = 3 is 1.04 × the floor with 65 % hits; bounded-load 1.23 with
   88 % hits; least loaded 1.43. More hits is not the same as a smaller makespan.
+- Both rules run in O(n log m): seeing both signals is no slower than seeing load alone.
 - Transition: "And over every kind of small input, against the exact best?"
 
 ## 12. Seeing load and cache gets close to the best (1:15)
@@ -201,6 +210,9 @@ edit them here.
 - So the more a rule knows, and the better it weighs the two signals, the closer it gets to the best.
 - Earliest finish has the lowest average in 489 of the 540 settings (k = 1 in 370, k = 3 in 119); bounded-load
   in about 24.
+- The row under the bars is the time to route n requests: the blind rules and pure affinity O(n), every
+  rule that looks at load O(n log m). log m is tiny (2 for 4 replicas), and earliest finish routes 20,000
+  requests on 1,024 replicas in about 0.1 s, so the closer-to-best rules cost almost nothing extra.
 - Transition: "What does this leave out, and what comes next?"
 
 ## 13. Limitations and next steps (1:00)

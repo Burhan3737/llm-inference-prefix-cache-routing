@@ -121,6 +121,13 @@ for x, (name, avg) in enumerate(AVERAGES):
     ax.text(x, avg + 0.03, f"{avg:.2f}", ha="center", fontsize=16, color=INK, weight="bold")
 ax.axhline(1, color=INK, lw=1.2)
 ax.set_xticks(range(len(AVERAGES)), [n for n, _ in AVERAGES], fontsize=13)
+# Time to route n requests on m replicas, one row under the names (same order as AVERAGES).
+TIME = ["O(n)", "O(n)", "O(n)", "O(n log m)", "O(n log m)", "O(n log m)", "O(n log m)"]
+for i, label in enumerate(TIME):
+    ax.annotate(label, xy=(i, 0), xycoords=("data", "axes fraction"), xytext=(0, -66), textcoords="offset points",
+                ha="center", va="top", fontsize=11.5, color="#5b6370")
+ax.annotate("time:", xy=(-0.5, 0), xycoords=("data", "axes fraction"), xytext=(-8, -66), textcoords="offset points",
+            ha="right", va="top", fontsize=12, color="#5b6370")
 ax.set_yticks([1, 1.2, 1.4, 1.6, 1.8, 2.0, 2.2], ["1 = best", "1.2", "1.4", "1.6", "1.8", "2.0", "2.2"])
 ax.tick_params(axis="y", labelsize=13)
 ax.set_ylim(0.95, 2.2); ax.set_xlim(-0.5, len(AVERAGES) - 0.5)

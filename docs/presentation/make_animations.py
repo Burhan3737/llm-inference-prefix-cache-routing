@@ -187,9 +187,9 @@ def animate(panels, filename, size, requests=EXAMPLE):
 
 if __name__ == "__main__":
     animate([("A router sends each request to a replica", earliest_finish)], "routing.gif", (9, 4.4))
-    animate([("Round-robin: replica 0, 1, 2, 0, 1, ...", round_robin),
-             ("Random: one fixed draw", random_pick)], "blind.gif", (16, 4.4))
-    animate([("Least loaded: sees load only", least_loaded),
-             ("Pure affinity: sees cache only", pure_affinity)], "conflict.gif", (16, 4.4))
-    animate([("Bounded-load, c = 1.25", bounded_load),
-             ("Earliest finish, k = 1", earliest_finish)], "split.gif", (16, 4.4), SPLIT)
+    animate([("Round-robin: replica 0, 1, 2, 0, 1, ... · O(n)", round_robin),
+             ("Random: one fixed draw · O(n)", random_pick)], "blind.gif", (16, 4.4))
+    animate([("Least loaded: sees load only · O(n log m)", least_loaded),
+             ("Pure affinity: sees cache only · O(n)", pure_affinity)], "conflict.gif", (16, 4.4))
+    animate([("Bounded-load, c = 1.25 · O(n log m)", bounded_load),
+             ("Earliest finish, k = 1 · O(n log m)", earliest_finish)], "split.gif", (16, 4.4), SPLIT)

@@ -481,7 +481,8 @@
       <p class="small"><b class="bla">c is a percentage</b> of the average: best at 1.25, still 1.23 × the floor.</p>
       <p class="small"><b class="ours">k counts savings</b>: 1.04 × the floor at k = 3 on 1,000 requests; on 8 requests k = 1–2 is best.</p>
     </div>
-    <p class="caption" style="margin-top:14px">Across 9 settings of saving and popularity, earliest finish (k = 3) wins 8; bounded-load only when every prefix is equally popular and half the work is saved.</p>
+    <p class="small" style="margin-top:10px; color: var(--ink2)">Both rules route n requests in <b>O(n log m)</b>: a heap keeps the emptiest replica on top.</p>
+    <p class="caption" style="margin-top:8px">Across 9 settings of saving and popularity, earliest finish (k = 3) wins 8; bounded-load only when every prefix is equally popular and half the work is saved.</p>
   </div>
 </section>
 
@@ -744,13 +745,13 @@
   };
   const ROUTERS = {
     ef:  { scenario: "example", title: "A router sends each request to a replica", pick: earliestFinish },
-    rr:  { scenario: "example", title: "Round-robin: replica 0, 1, 2, 0, 1, …", pick: (R, j, L) => j % L.length },
+    rr:  { scenario: "example", title: "Round-robin: replica 0, 1, 2, 0, 1, … · O(n)", pick: (R, j, L) => j % L.length },
     // One fixed random draw (Python random.Random(1)), so the slide shows the same run every time.
-    rnd: { scenario: "example", title: "Random: one fixed draw", pick: (R, j, L) => [0, 2, 0, 1, 0, 1, 1, 1][j] },
-    ll:  { scenario: "example", title: "Least loaded: sees load only", pick: (R, j, L) => argmin(L) },
-    pa:  { scenario: "example", title: "Pure affinity: sees cache only", pick: (R, j, L) => HOME[R[j][0]] },
-    bla: { scenario: "split", title: "Bounded-load, c = 1.25", pick: boundedLoad },
-    ef1: { scenario: "split", title: "Earliest finish, k = 1", pick: earliestFinish },
+    rnd: { scenario: "example", title: "Random: one fixed draw · O(n)", pick: (R, j, L) => [0, 2, 0, 1, 0, 1, 1, 1][j] },
+    ll:  { scenario: "example", title: "Least loaded: sees load only · O(n log m)", pick: (R, j, L) => argmin(L) },
+    pa:  { scenario: "example", title: "Pure affinity: sees cache only · O(n)", pick: (R, j, L) => HOME[R[j][0]] },
+    bla: { scenario: "split", title: "Bounded-load, c = 1.25 · O(n log m)", pick: boundedLoad },
+    ef1: { scenario: "split", title: "Earliest finish, k = 1 · O(n log m)", pick: earliestFinish },
   };
   function plan(key) {                                     // route every request once, up front
     const R = SCENARIOS[ROUTERS[key].scenario], L = [0, 0, 0];
