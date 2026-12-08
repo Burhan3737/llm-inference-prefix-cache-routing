@@ -197,7 +197,7 @@ edit them here.
 - One fixed home per prefix. Every hit saves the same share of its work. Synthetic inputs, not a real trace.
   - If asked: the large inputs use one share per input (50 %, or 20/50/80 % in the map); the small inputs on
     slide 12 also tried a share per prefix and per request, and the order of the rules did not change.
-- Large inputs are judged against a floor, and no guarantee is proved for earliest finish yet.
+- Large inputs are judged against a floor, not the exact best: the true gap can only be smaller.
 - Next: simulate arrivals over time on a real trace (proposal question 3).
 - Set k from the input. On 8 requests k = 1–2 was best, on 1,000 requests k = 3. With few requests, a lead
   given to home stays until the end, so the safe choice is k = 1: send each request where it finishes first.
