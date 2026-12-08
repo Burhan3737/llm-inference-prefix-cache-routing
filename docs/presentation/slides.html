@@ -511,7 +511,7 @@
       <h2>What the model leaves out</h2>
       <ul class="points" style="font-size:26px">
         <li>Requests do not finish while others are routed; arrivals over time are not simulated.</li>
-        <li>One fixed home per prefix. On large inputs every hit saves the same share of its work; only the small inputs vary it.</li>
+        <li>One fixed home per prefix; every hit saves the same share of its work.</li>
         <li>Synthetic inputs, not a real trace.</li>
         <li>Large inputs are judged against a lower bound; no guarantee is proved for earliest finish yet.</li>
       </ul>
@@ -520,13 +520,13 @@
       <h2>Next</h2>
       <ul class="points" style="font-size:26px">
         <li>Simulate arrivals over time on a real trace (proposal question 3).</li>
-        <li>A slack that scales with the load, so one k fits every size.</li>
+        <li>Set k from the input: k = 1–2 was best on 8 requests, k = 3 on 1,000.</li>
         <li>Prove a worst-case bound for earliest finish.</li>
         <li><b>Batching:</b> sorting what is already waiting helped a lot when each replica got few requests at a time (up to 1.26 → 1.03), and costs nothing for bursts.</li>
       </ul>
     </div>
   </div>
-  <aside class="notes"><ul><li>Be upfront. The biggest gap is time: in a real system queues drain, so load means work still waiting.</li><li>One fixed home per prefix. Synthetic inputs, not a real trace.</li><li>Savings: on the 1,000-request inputs every request saves the same share of its own work: 50 % for the scoreboard, and 20, 50 or 80 % across the 9-setting map, but always one share per input. The small inputs (slide 12) already vary it: the same 30, 50 or 90 %, a share per prefix, or a share per request, and the order of the rules did not change. Varying it on large inputs is still to do.</li><li>Large inputs are judged against a floor, and no guarantee is proved for earliest finish yet.</li><li>Next: simulate arrivals over time on a real trace (proposal question 3), a slack that scales with the load, a proof of the bound, and batching, which helped when each replica got only a few requests at a time.</li></ul></aside>
+  <aside class="notes"><ul><li>Be upfront. The biggest gap is time: in a real system queues drain, so load means work still waiting.</li><li>One fixed home per prefix. Every hit saves the same share of its work. Synthetic inputs, not a real trace.<br>– If asked: the large inputs use one share per input (50 %, or 20/50/80 % in the map); the small inputs on slide 12 also tried a share per prefix and per request, and the order of the rules did not change.</li><li>Large inputs are judged against a floor, and no guarantee is proved for earliest finish yet.</li><li>Next: simulate arrivals over time on a real trace (proposal question 3).</li><li>Set k from the input. On 8 requests k = 1–2 was best, on 1,000 requests k = 3. With few requests, a lead given to home stays until the end, so the safe choice is k = 1: send each request where it finishes first. With many requests, later requests fill the other replicas and close the gap, so home can be allowed further ahead to keep more hits. Today we pick k by hand; a rule that chooses it from the number of requests or the load would fit every size.</li><li>Then a proof of a worst-case bound, and batching, which helped when each replica got only a few requests at a time.</li></ul></aside>
 </section>
 
 <!-- 14 ────────────────────────────────────────────────────────────── -->
@@ -535,10 +535,10 @@
   <ul class="takeaways" style="margin-top:10px">
     <li><b>Price the cache in.</b> Cache-blind rules averaged 1.6–2.0 × the best; earliest finish 1.10 ×.</li>
     <li><b>Compare home with the emptiest replica, not the average.</b> 1.04 × the floor instead of 1.23 ×.</li>
-    <li><b>Fit the slack to the scale, and measure against a lower bound.</b> The best k changed with input size; the floor shows how much room is left.</li>
+    <li><b>Fit k to the input size, and measure against a lower bound.</b> The best k changed with input size; the floor shows how much room is left.</li>
   </ul>
   <p class="closing">Questions?</p>
-  <aside class="notes"><ul><li>Three things to remember.</li><li>Price the cache in: cache-blind rules averaged 1.6 to 2 times the best; earliest finish 1.10.</li><li>Compare home with the emptiest replica, not with the average: 1.04 times the floor instead of 1.23.</li><li>Fit the slack to the scale, and measure against a lower bound so you know how much room is left.</li><li>Thank you. Questions?</li><li>If asked about the worst case: on the same 2,700 inputs the single worst input was 1.7 × the best for earliest finish, 9.4 × for bounded-load (when hits save 90 %: its fallback to least loaded drops the saving), 3.3 × for pure affinity and about 10 × for the cache-blind rules. Without a cache, least loaded is proven within 2 − 1/m (Graham); with a cache that guarantee no longer holds. Details are in the notebook.</li><li>Likely questions: why is it correct (checked against brute force and Graham's bound); running time (n·m, or n log m with a heap); where it fails (tiny inputs with a large k; equal popularity); why measured results differ from theory (the bound is a floor, so real gaps are smaller).</li></ul></aside>
+  <aside class="notes"><ul><li>Three things to remember.</li><li>Price the cache in: cache-blind rules averaged 1.6 to 2 times the best; earliest finish 1.10.</li><li>Compare home with the emptiest replica, not with the average: 1.04 times the floor instead of 1.23.</li><li>Fit k to the input size, and measure against a lower bound so you know how much room is left.</li><li>Thank you. Questions?</li><li>If asked about the worst case: on the same 2,700 inputs the single worst input was 1.7 × the best for earliest finish, 9.4 × for bounded-load (when hits save 90 %: its fallback to least loaded drops the saving), 3.3 × for pure affinity and about 10 × for the cache-blind rules. Without a cache, least loaded is proven within 2 − 1/m (Graham); with a cache that guarantee no longer holds. Details are in the notebook.</li><li>Likely questions: why is it correct (checked against brute force and Graham's bound); running time (n·m, or n log m with a heap); where it fails (tiny inputs with a large k; equal popularity); why measured results differ from theory (the bound is a floor, so real gaps are smaller).</li></ul></aside>
 </section>
 
 <!-- Backup slides ─────────────────────────────────────────────────── -->

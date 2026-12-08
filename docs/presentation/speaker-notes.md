@@ -161,7 +161,7 @@ edit them here.
   average, and that excess is the makespan.
 - Right, earliest finish's k, a number of savings. Solid line, 1,000 requests: from k = 2 up it is close to the
   floor, 1.04 at k = 3. Dotted line, 8 requests: k = 1 or 2 is best; at k = 3 a lead of 3 savings is most of a
-  replica's load, so it waits too long. The slack must fit the scale.
+  replica's load, so it waits too long. k must fit the input size.
 - Across 9 settings (how much a hit saves × how skewed the popularity is), earliest finish with k = 3 wins 8.
   Bounded-load wins only when every prefix is equally popular and half the work is saved: then always home is
   already balanced, and the rule that stays home most does well. The full map is in the backup slides.
@@ -194,21 +194,24 @@ edit them here.
 ## 13. Limitations and next steps (1:00)
 
 - Be upfront. The biggest gap is time: in a real system queues drain, so load means work still waiting.
-- One fixed home per prefix. Synthetic inputs, not a real trace.
-- Savings: on the 1,000-request inputs every request saves the same share of its own work: 50 % for the
-  scoreboard, and 20, 50 or 80 % across the 9-setting map, but always one share per input. The small
-  inputs (slide 12) already vary it: the same 30, 50 or 90 %, a share per prefix, or a share per request, and
-  the order of the rules did not change. Varying it on large inputs is still to do.
+- One fixed home per prefix. Every hit saves the same share of its work. Synthetic inputs, not a real trace.
+  - If asked: the large inputs use one share per input (50 %, or 20/50/80 % in the map); the small inputs on
+    slide 12 also tried a share per prefix and per request, and the order of the rules did not change.
 - Large inputs are judged against a floor, and no guarantee is proved for earliest finish yet.
-- Next: simulate arrivals over time on a real trace (proposal question 3), a slack that scales with the load,
-  a proof of the bound, and batching, which helped when each replica got only a few requests at a time.
+- Next: simulate arrivals over time on a real trace (proposal question 3).
+- Set k from the input. On 8 requests k = 1–2 was best, on 1,000 requests k = 3. With few requests, a lead
+  given to home stays until the end, so the safe choice is k = 1: send each request where it finishes first.
+  With many requests, later requests fill the other replicas and close the gap, so home can be allowed further
+  ahead to keep more hits. Today we pick k by hand; a rule that chooses it from the number of requests or the
+  load would fit every size.
+- Then a proof of a worst-case bound, and batching, which helped when each replica got only a few requests at a time.
 
 ## 14. What a router should do (0:45)
 
 - Three things to remember.
 - Price the cache in: cache-blind rules averaged 1.6 to 2 times the best; earliest finish 1.10.
 - Compare home with the emptiest replica, not with the average: 1.04 times the floor instead of 1.23.
-- Fit the slack to the scale, and measure against a lower bound so you know how much room is left.
+- Fit k to the input size, and measure against a lower bound so you know how much room is left.
 - Thank you. Questions?
 - If asked about the worst case: on the same 2,700 inputs the single worst input was 1.7 × the best for
   earliest finish, 9.4 × for bounded-load (when hits save 90 %: its fallback to least loaded drops the
