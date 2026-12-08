@@ -414,6 +414,16 @@
 
 <!-- 8 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
+  <h1>Blind rules: no load, no cache</h1>
+  <div class="fill" style="flex-direction:column; justify-content:center;">
+    <div class="anim" data-panels="rr,rnd" role="img" aria-label="Round-robin and random on the same requests"></div>
+    <img class="print-only" src="{{img:figures/blind_final.png}}" alt="">
+    <p class="caption reveal"><b>Round-robin:</b> 2 of 8 hits, ends at <b>14</b>. <b>Random:</b> 2 of 8 hits, ends at <b>16</b>. The best is <b>9</b>.</p>
+  </div>
+</section>
+
+<!-- 9 ─────────────────────────────────────────────────────────────── -->
+<section class="slide">
   <h1>Why a rule must see both load and cache</h1>
   <div class="fill" style="flex-direction:column; justify-content:center;">
     <div class="anim" data-panels="ll,pa" role="img" aria-label="Least loaded and pure affinity on the same requests"></div>
@@ -423,7 +433,7 @@
   <aside class="notes">Press → to route the requests on both sides at once; the conclusion appears after the 8th. Same 8 requests, the two one-signal rules from the ladder. Least loaded only sees load, so it ignores where the prefix is cached: misses inflate the total work. Pure affinity only sees the cache, so it never balances: replica 0 gets every A request. Both end at 14 while the best (brute force) is 9. That is why the last two rules weigh both signals: stay home while home is not too far ahead. Next slide: all rules on this example, the two-signal rules reach 11.</aside>
 </section>
 
-<!-- 9 ─────────────────────────────────────────────────────────────── -->
+<!-- 10 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <h1>How the two rules weigh load against cache</h1>
   <!-- Starts with r0-r3 already routed (loads 10, 6, 8, the same under both rules); only r4 is left. -->
@@ -451,7 +461,7 @@
   </div>
 </section>
 
-<!-- 10 ────────────────────────────────────────────────────────────── -->
+<!-- 11 ────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <span class="q-tag">Proposal question 2: can one knob cover the range?</span>
   <h1>Large inputs: what the knob should measure</h1>
@@ -465,7 +475,7 @@
   </div>
 </section>
 
-<!-- 11 ─────────────────────────────────────────────────────────────── -->
+<!-- 12 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <span class="q-tag">Proposal question 1: how far from the best?</span>
   <h1>Seeing load and cache gets close to the best</h1>
@@ -480,7 +490,7 @@
   <aside class="notes"></aside>
 </section>
 
-<!-- 12 ────────────────────────────────────────────────────────────── -->
+<!-- 13 ────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <span class="q-tag">Proposal question 3: requests over time (future work)</span>
   <h1>Limitations and next steps</h1>
@@ -507,7 +517,7 @@
   <aside class="notes">Be upfront. The biggest gap is time: in a real system queues drain, so "load" means work still waiting. The rules keep their shape, but the yardsticks would need rework. Batching is only a hint: it was not in the proposal and needs the online model to be judged fairly. Numbers are in the backup.</aside>
 </section>
 
-<!-- 13 ────────────────────────────────────────────────────────────── -->
+<!-- 14 ────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <h1>What a router should do</h1>
   <ul class="takeaways" style="margin-top:10px">
@@ -651,7 +661,7 @@
   const MAIN = slides.findIndex(s => s.querySelector(".backup-tag"));   // slides before the backups
   let current = 0;
   // Sections of the talk (slide numbers), shown as short lanes at the top of each slide.
-  const SECTIONS = [["Problem", 2, 4], ["Approach", 5, 9], ["Findings", 10, 11], ["Close", 12, 13]];
+  const SECTIONS = [["Problem", 2, 4], ["Approach", 5, 10], ["Findings", 11, 12], ["Close", 13, 14]];
   const tracker = document.getElementById("tracker");
   tracker.innerHTML = SECTIONS.map(([name]) => `<span>${name}</span>`).join("");
   function track() {
@@ -690,6 +700,9 @@
   };
   const ROUTERS = {
     ef:  { scenario: "example", title: "A router sends each request to a replica", pick: earliestFinish },
+    rr:  { scenario: "example", title: "Round-robin: replica 0, 1, 2, 0, 1, …", pick: (R, j, L) => j % L.length },
+    // One fixed random draw (Python random.Random(1)), so the slide shows the same run every time.
+    rnd: { scenario: "example", title: "Random: one fixed draw", pick: (R, j, L) => [0, 2, 0, 1, 0, 1, 1, 1][j] },
     ll:  { scenario: "example", title: "Least loaded: sees load only", pick: (R, j, L) => argmin(L) },
     pa:  { scenario: "example", title: "Pure affinity: sees cache only", pick: (R, j, L) => HOME[R[j][0]] },
     bla: { scenario: "split", title: "Bounded-load, c = 1.25", pick: boundedLoad },

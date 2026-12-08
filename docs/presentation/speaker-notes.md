@@ -104,9 +104,21 @@ edit them here.
     to the total work.
 - All decide one request at a time, in arrival order. With a heap, earliest finish runs in O(n log m).
 - LPT is left out: it sorts largest first, which needs requests that have not arrived yet.
-- Transition: "Why do we need rules that see both?"
+- Transition: "First, what happens with no information at all?"
 
-## 8. Why a rule must see both load and cache (1:00)
+## 8. Blind rules: no load, no cache (0:45)
+
+- Same 8 requests as slide 2, two rules that look at nothing. The number above each waiting request is its full cost.
+- Press → to route both sides at once.
+- Left, round-robin: replica 0, 1, 2, 0, 1, 2, … It ignores load and cache, so only 2 of 8 requests land on
+  their home replica by chance. Ends at 14.
+- Right, random: each request goes to a replica chosen at random. This is one fixed draw, so the slide shows
+  the same run every time: 2 of 8 hits, ends at 16. Over all 3^8 = 6,561 possible random routings of these
+  requests the average makespan is 18.6 and the average number of hits is 2.7 (1 in 3 by chance).
+- The best routing is 9. Seeing nothing costs both balance and cache hits.
+- Transition: "What if a rule sees one signal: only load, or only the cache?"
+
+## 9. Why a rule must see both load and cache (1:00)
 
 - Press → to route both sides at once.
 - Left, least loaded: perfectly balanced, but only 2 of 8 hits. Six requests pay full price, so there is more
@@ -116,7 +128,7 @@ edit them here.
 - Each signal on its own fails. The two-signal rules look for the middle ground: stay home while home is not
   too far ahead. Next: how each of them decides what "too far" means.
 
-## 9. How the two rules weigh load against cache (1:30)
+## 10. How the two rules weigh load against cache (1:30)
 
 - Both rules answer one question for every request: stay home and take the hit, or go to the emptiest replica
   and pay full price?
@@ -139,7 +151,7 @@ edit them here.
   be 6, and r4 would have stayed home too.
 - Transition: "Both rules have a knob. What should it measure, and which rule wins on large inputs?"
 
-## 10. Large inputs: what the knob should measure (1:30)
+## 11. Large inputs: what the knob should measure (1:30)
 
 - Proposal question 2: can one knob cover the whole range? Large inputs: 1,000 requests on 4 replicas,
   divided by the floor.
@@ -157,7 +169,7 @@ edit them here.
   88 % hits; least loaded 1.43. More hits is not the same as a smaller makespan.
 - Transition: "And over every kind of small input, against the exact best?"
 
-## 11. Seeing load and cache gets close to the best (1:15)
+## 12. Seeing load and cache gets close to the best (1:15)
 
 - Proposal question 1: how far from the best are the rules?
 - The inputs: every combination of 2–4 replicas, 1–5 prefixes, three popularity skews (from all equal to one
@@ -173,7 +185,7 @@ edit them here.
   in about 24.
 - Transition: "What does this leave out, and what comes next?"
 
-## 12. Limitations and next steps (1:00)
+## 13. Limitations and next steps (1:00)
 
 - Be upfront. The biggest gap is time: in a real system queues drain, so load means work still waiting.
 - One fixed home per prefix, the same saving share for every hit, synthetic inputs.
@@ -181,7 +193,7 @@ edit them here.
 - Next: simulate arrivals over time on a real trace (proposal question 3), a slack that scales with the load,
   a proof of the bound, and batching, which helped when each replica got only a few requests at a time.
 
-## 13. What a router should do (0:45)
+## 14. What a router should do (0:45)
 
 - Three things to remember.
 - Price the cache in: cache-blind rules averaged 1.6 to 2 times the best; earliest finish 1.10.

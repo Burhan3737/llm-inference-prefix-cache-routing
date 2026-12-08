@@ -3,8 +3,9 @@
 Run from the repository root:   .venv/Scripts/python docs/presentation/make_animations.py
 Writes to docs/presentation/figures/:
   routing.gif   one router (earliest finish) on the 8-request example      -> slide 2 (motivation)
-  conflict.gif  least loaded vs pure affinity on the same requests, side by side -> slide 8 (why both signals)
-  split.gif     bounded-load vs earliest finish on five requests that split them -> slide 9 (the two rules)
+  blind.gif     round-robin vs random (one fixed draw) on the same requests -> slide 8 (blind rules)
+  conflict.gif  least loaded vs pure affinity on the same requests, side by side -> slide 9 (why both signals)
+  split.gif     bounded-load vs earliest finish on five requests that split them -> slide 10 (the two rules)
   plus a PNG of each animation's last frame (for a PDF copy of the slides).
 """
 from pathlib import Path
@@ -39,6 +40,17 @@ def cost(j, r):
 
 
 # ---- the three routers shown in the animations (same rules as the notebook) ----
+
+def round_robin(j, loads):
+    return j % M                                        # replica 0, 1, 2, 0, 1, 2, ...
+
+
+RANDOM_PICKS = [0, 2, 0, 1, 0, 1, 1, 1]                 # one fixed draw: random.Random(1).randrange(3) per request
+
+
+def random_pick(j, loads):
+    return RANDOM_PICKS[j]
+
 
 def least_loaded(j, loads):
     return min(range(M), key=lambda r: loads[r])        # the replica with the least work so far
@@ -175,6 +187,8 @@ def animate(panels, filename, size, requests=EXAMPLE):
 
 if __name__ == "__main__":
     animate([("A router sends each request to a replica", earliest_finish)], "routing.gif", (9, 4.4))
+    animate([("Round-robin: replica 0, 1, 2, 0, 1, ...", round_robin),
+             ("Random: one fixed draw", random_pick)], "blind.gif", (16, 4.4))
     animate([("Least loaded: sees load only", least_loaded),
              ("Pure affinity: sees cache only", pure_affinity)], "conflict.gif", (16, 4.4))
     animate([("Bounded-load, c = 1.25", bounded_load),

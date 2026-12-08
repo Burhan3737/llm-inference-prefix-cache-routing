@@ -8,7 +8,7 @@ findings.
 `slides.html` is the whole deck in one file (all images embedded). Open it in a browser.
 
 - → / Space: next slide · ←: back · Home / End: first / last main slide
-- Slides 2, 8 and 9 (routing animations): → routes the next request; after the 8th, → moves on.
+- Slides 2, 8, 9 and 10 (routing animations): → routes the next request; after the 8th, → moves on.
   P = play / pause, R = restart, or use the buttons under the animation. Coming back with ← shows it finished.
 - N: speaker notes · F11: full screen
 - Ctrl+P: one slide per page (animations print as their last frame)
