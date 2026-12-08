@@ -62,9 +62,29 @@ edit them here.
   request, and our cache-aware bound. On small inputs it equals the best 57 % of the time; the average alone,
   24 %.
 - Large inputs are judged against this floor, so the real gap to the best can only be smaller.
-- Transition: "Now the rules themselves."
+- Transition: "Brute force and the DP stop at small sizes. So how do we judge 1,000 requests?"
 
-## 6. Fast rules, from blind to cache-aware (1:30)
+## 6. Large inputs: no exact answer, so a floor (1:15)
+
+- On small inputs we compare every rule with the exact best. On large ones we cannot, and here is why.
+- Brute force tries every routing: m to the power n. 12 requests on 3 replicas is half a million routings;
+  1,000 requests on 4 replicas is about 10 to the 602. Impossible.
+- The DP is much faster, n times W cells, but our DP only works for 2 replicas. With m replicas the table
+  has to track m − 1 loads, so it grows like W to the m − 1: for 4 replicas, billions of cells.
+- So for 1,000 requests on 4 replicas we do not know the best makespan. Instead we compute a floor: a value
+  that no routing can go below.
+- The floor is the largest of three simple facts: the busiest replica carries at least the average load; at
+  least the largest single request; and our cache-aware bound. That one says: if a prefix's requests add up to
+  more than its home can take, the overflow has to run somewhere else at full price, which raises the total.
+- Picture on the right: floor, then the best, then the rule. Dividing the rule by the floor gives a bigger
+  number than dividing by the best. So the ratios on large inputs are a safe over-estimate: 1.04 means at
+  most 4 % above the best.
+- And the floor is usually tight: on small inputs it equals the best 57 % of the time (the average alone only
+  24 %), and on 2 replicas, where the DP still gives the exact best at 1,000 requests, it matched it on all
+  9 inputs.
+- Transition: "Now the rules we are measuring."
+
+## 7. Fast rules, from blind to cache-aware (1:30)
 
 - Read the ladder top to bottom: each rule sees one more thing.
 - Round-robin and random see nothing. Least loaded sees only load: Graham's list scheduling. Pure affinity sees
@@ -86,7 +106,7 @@ edit them here.
 - LPT is left out: it sorts largest first, which needs requests that have not arrived yet.
 - Transition: "Why do we need rules that see both?"
 
-## 7. Why a rule must see both load and cache (1:00)
+## 8. Why a rule must see both load and cache (1:00)
 
 - Press → to route both sides at once.
 - Left, least loaded: perfectly balanced, but only 2 of 8 hits. Six requests pay full price, so there is more
@@ -96,7 +116,7 @@ edit them here.
 - Each signal on its own fails. The two-signal rules look for the middle ground: stay home while home is not
   too far ahead. Next: how each of them decides what "too far" means.
 
-## 8. How the two rules weigh load against cache (1:15)
+## 9. How the two rules weigh load against cache (1:15)
 
 - Both rules answer one question for every request: stay home and take the hit, or go to the emptiest replica
   and pay full price?
@@ -115,7 +135,7 @@ edit them here.
   finish asks "what does this request lose by staying, compared with what it saves?"
 - Transition: "How much does that difference matter? Here is every rule on 2,700 inputs."
 
-## 9. Seeing load and cache gets close to the best (1:15)
+## 10. Seeing load and cache gets close to the best (1:15)
 
 - Proposal question 1: how far from the best are the rules?
 - The inputs: every combination of 2–4 replicas, 1–5 prefixes, three popularity skews (from all equal to one
@@ -131,7 +151,7 @@ edit them here.
   in about 24.
 - Transition: "Both two-signal rules have a knob. What should it measure?"
 
-## 10. One knob, but what should it measure? (1:30)
+## 11. One knob, but what should it measure? (1:30)
 
 - Both knobs slide between least loaded and always-home.
 - c, for bounded-load, is a percentage of the average. Below 1 it acts like least loaded; at 2 or more, like
@@ -140,7 +160,7 @@ edit them here.
 - On 8 requests, a lead of 3 savings is most of a replica's load, so k = 3 waits too long; k = 1 or 2 is best.
 - So the slack must fit the scale of the input.
 
-## 11. Which rule, when (1:30)
+## 12. Which rule, when (1:30)
 
 - Large inputs: 1,000 requests, 4 replicas, each compared with the lower bound.
 - Left: earliest finish with k = 3 is 1.04 times the floor, bounded-load 1.23, least loaded 1.43.
@@ -150,7 +170,7 @@ edit them here.
 - Bounded-load wins only when every prefix is equally popular and half the work is saved: then always-home is
   already balanced.
 
-## 12. Limitations and next steps (1:00)
+## 13. Limitations and next steps (1:00)
 
 - Be upfront. The biggest gap is time: in a real system queues drain, so load means work still waiting.
 - One fixed home per prefix, the same saving share for every hit, synthetic inputs.
@@ -158,7 +178,7 @@ edit them here.
 - Next: simulate arrivals over time on a real trace (proposal question 3), a slack that scales with the load,
   a proof of the bound, and batching, which helped when each replica got only a few requests at a time.
 
-## 13. What a router should do (0:45)
+## 14. What a router should do (0:45)
 
 - Three things to remember.
 - Price the cache in: cache-blind rules averaged 1.6 to 2 times the best; earliest finish 1.10.

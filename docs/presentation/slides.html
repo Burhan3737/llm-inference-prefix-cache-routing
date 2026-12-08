@@ -51,6 +51,12 @@
   .qed { font-size: 24px; line-height: 1.42; border-left: 4px solid var(--ink); background: var(--soft); padding: 14px 20px; margin-top: 6px; }
   .math i { font-style: italic; }
 
+  /* Slide 6: why exact methods stop, and the lower bound. */
+  .lb-h { font: 600 28px/1.2 var(--display); margin: 0 0 10px; }
+  .lb-list { display: grid; grid-template-columns: 128px 1fr; gap: 8px 18px; margin: 0 0 30px; font-size: 21px; line-height: 1.38; }
+  .lb-list dt { font-weight: 700; color: var(--ink); }
+  .lb-list dd { margin: 0; color: var(--ink); }
+
   /* Slide 8: the two rules side by side, on one shared situation. */
   .situation { font-size: 22px; color: var(--ink2); margin: -8px 0 18px; }
   .two-rules { align-items: start; gap: 48px; flex: none; margin-top: 30px; }
@@ -344,11 +350,54 @@
       <dl><dt>idea</dt><dd>the largest of: average load, largest request, and our <b>cache-aware bound</b></dd><dt>cost</dt><dd>about n log n, any size</dd><dt>tight</dt><dd>equals the best on 57 % of small inputs (average alone: 24 %)</dd></dl>
     </div>
   </div>
-  <p class="caption">Large inputs are judged against the lower bound, so the true gap to the best can only be smaller.</p>
-  <aside class="notes"><ul><li>Three yardsticks, from exact to scalable.</li><li>Brute force tries all m^n routings. It gives the true best, up to about 12 requests.</li><li>The DP for two replicas keeps, for each load on replica 0, the smallest possible load on replica 1. Its size is n times the total work W: pseudo-polynomial, about a second for 1,000 requests.</li><li>The lower bound is a floor no routing can go below. It takes the largest of the average load, the largest request, and our cache-aware bound. On small inputs it equals the best 57 % of the time; the average alone, 24 %.</li><li>Large inputs are judged against this floor, so the real gap to the best can only be smaller.</li><li>Transition: "Now the rules themselves."</li></ul></aside>
+  <aside class="notes"><ul><li>Three yardsticks, from exact to scalable.</li><li>Brute force tries all m^n routings. It gives the true best, up to about 12 requests.</li><li>The DP for two replicas keeps, for each load on replica 0, the smallest possible load on replica 1. Its size is n times the total work W: pseudo-polynomial, about a second for 1,000 requests.</li><li>The lower bound is a floor no routing can go below. It takes the largest of the average load, the largest request, and our cache-aware bound. On small inputs it equals the best 57 % of the time; the average alone, 24 %.</li><li>Large inputs are judged against this floor, so the real gap to the best can only be smaller.</li><li>Transition: "Brute force and the DP stop at small sizes. So how do we judge 1,000 requests?"</li></ul></aside>
 </section>
 
 <!-- 6 ─────────────────────────────────────────────────────────────── -->
+<section class="slide">
+  <h1>Large inputs: no exact answer, so a floor</h1>
+  <div class="grid2 lb" style="grid-template-columns: 1.3fr 1fr; gap: 56px; align-items: start; flex: none; margin-top: 18px;">
+    <div>
+      <h2 class="lb-h">Why the exact methods stop</h2>
+      <dl class="lb-list">
+        <dt>Brute force</dt><dd><i>m<sup>n</sup></i> routings: 531,441 for 12 requests on 3 replicas; about 10<sup>602</sup> for 1,000 on 4.</dd>
+        <dt>DP</dt><dd><i>n</i> × <i>W</i> cells, but only for 2 replicas. With <i>m</i> replicas the table grows like <i>W</i><sup><i>m</i>−1</sup>: billions of cells for 4.</dd>
+      </dl>
+      <h2 class="lb-h">The lower bound</h2>
+      <dl class="lb-list">
+        <dt>What</dt><dd>a value no routing can go below, computed in about <i>n</i> log <i>n</i>.</dd>
+        <dt>How</dt><dd>the largest of: average load, largest request, and our cache-aware bound (a prefix group too big for its home must pay full price elsewhere).</dd>
+        <dt>Tight?</dt><dd>equals the best on 57 % of small inputs, and on all 9 large 2-replica inputs (checked with the DP).</dd>
+      </dl>
+    </div>
+    <div>
+      <!-- floor <= best <= rule, so rule / floor >= rule / best. -->
+      <svg viewBox="0 0 660 300" style="width:100%; height:auto" aria-label="The floor is below the best, which is below the rule, so the ratio to the floor overstates the gap">
+        <g font-family="Segoe UI, system-ui, sans-serif" font-size="20">
+          <line x1="20" y1="150" x2="640" y2="150" stroke="#8a929e" stroke-width="2"/>
+          <path d="M640 150 l-12 -7 v14 z" fill="#8a929e"/>
+          <text x="640" y="182" fill="#8a929e" text-anchor="end" font-size="18">makespan</text>
+          <circle cx="140" cy="150" r="9" fill="#15171c"/>
+          <text x="140" y="190" fill="#15171c" text-anchor="middle" font-weight="700">floor</text>
+          <circle cx="290" cy="150" r="9" fill="#fff" stroke="#8a929e" stroke-width="3" stroke-dasharray="4 3"/>
+          <text x="290" y="190" fill="#5b6370" text-anchor="middle">best</text>
+          <text x="290" y="214" fill="#5b6370" text-anchor="middle" font-size="17">(unknown)</text>
+          <circle cx="470" cy="150" r="9" fill="#008f74"/>
+          <text x="470" y="190" fill="#008f74" text-anchor="middle" font-weight="700">rule</text>
+          <!-- What we measure: from the floor to the rule. -->
+          <path d="M140 110 v-14 h330 v14" fill="none" stroke="#15171c" stroke-width="2"/>
+          <text x="305" y="84" fill="#15171c" text-anchor="middle" font-weight="700">rule ÷ floor: what we report</text>
+          <!-- The true gap: from the best to the rule. -->
+          <path d="M290 250 v14 h180 v-14" fill="none" stroke="#5b6370" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="380" y="292" fill="#5b6370" text-anchor="middle">rule ÷ best: the true gap, smaller</text>
+        </g>
+      </svg>
+      <p class="caption" style="margin-top:6px">So 1.04 × the floor means <b>at most</b> 4 % above the best.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <h1>Fast rules, from blind to cache-aware</h1>
   <div class="ladder">
@@ -363,7 +412,7 @@
   <aside class="notes"><ul><li>Read the ladder top to bottom: each rule sees one more thing.</li><li>Round-robin and random see nothing. Least loaded sees only load: Graham's list scheduling. Pure affinity sees only the cache: always home.</li><li>The last two see both.<br>– Bounded-load, from the consistent-hashing literature: go home if home is at most c times the average load, otherwise least loaded.<br>– Earliest finish, the rule we propose: go home unless home is ahead of the emptiest replica by more than k savings. Only home and the emptiest replica can ever finish first, so that is the whole rule.</li><li>The symbols, in plain words:<br>– c: how far above the average load home is allowed to be. Average = all work sent so far ÷ m. With c = 1.25, home may carry up to 25 % more than the average before requests are sent elsewhere.<br>– s: the work this request saves if it runs on its home replica (s = floor(share × p)).<br>– k: how many of those savings home may be ahead of the emptiest replica. With k = 1, the request goes home exactly when it would still finish there no later than on the emptiest replica: home finishes at load(home) + p − s, the emptiest at min load + p. A larger k values a hit more, because every miss adds s to the total work.</li><li>All decide one request at a time, in arrival order. With a heap, earliest finish runs in O(n log m).</li><li>LPT is left out: it sorts largest first, which needs requests that have not arrived yet.</li><li>Transition: "Why do we need rules that see both?"</li></ul></aside>
 </section>
 
-<!-- 7 ─────────────────────────────────────────────────────────────── -->
+<!-- 8 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <h1>Why a rule must see both load and cache</h1>
   <div class="fill" style="flex-direction:column; justify-content:center;">
@@ -374,7 +423,7 @@
   <aside class="notes"><ul><li>Press → to route both sides at once.</li><li>Left, least loaded: perfectly balanced, but only 2 of 8 hits. Six requests pay full price, so there is more work in total.</li><li>Right, pure affinity: every request is a hit, but replica 0 gets all the A requests, 14 units.</li><li>Both finish at 14. The best routing, from brute force, is 9.</li><li>Each signal on its own fails. The two-signal rules look for the middle ground: stay home while home is not too far ahead. Next: how each of them decides what "too far" means.</li></ul></aside>
 </section>
 
-<!-- 8 ─────────────────────────────────────────────────────────────── -->
+<!-- 9 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <h1>How the two rules weigh load against cache</h1>
   <p class="situation">Same moment for both: a request with work <i>p</i> = 6 that saves <i>s</i> = 3 on its home replica. Loads so far: home 10, the others 6 and 8.</p>
@@ -441,7 +490,7 @@
   </div>
 </section>
 
-<!-- 9 ─────────────────────────────────────────────────────────────── -->
+<!-- 10 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <span class="q-tag">Proposal question 1: how far from the best?</span>
   <h1>Seeing load and cache gets close to the best</h1>
@@ -456,7 +505,7 @@
   <aside class="notes"><ul><li>Proposal question 1: how far from the best are the rules?</li><li>The inputs: every combination of 2–4 replicas, 1–5 prefixes, three popularity skews (from all equal to one prefix far more common), three size distributions, and five kinds of saving: the same 30, 50 or 90 % for every hit, a different share per prefix, or a different share per request. Five seeds each: 540 settings, 2,700 inputs, 9 to 14 requests, the most we can still solve exactly.</li><li>Each bar is a rule's makespan divided by the exact best, averaged over all 2,700 inputs. 1 is the best.</li><li>Read left to right: random 2.01 and round-robin 1.90 see nothing. Pure affinity 1.64 and least loaded 1.60 see one signal each. Bounded-load sees both: 1.34. Earliest finish: 1.18 with k = 3 and 1.10 with k = 1, about 10 % above the best.</li><li>So the more a rule knows, and the better it weighs the two signals, the closer it gets to the best.</li><li>Earliest finish has the lowest average in 489 of the 540 settings (k = 1 in 370, k = 3 in 119); bounded-load in about 24.</li><li>Transition: "Both two-signal rules have a knob. What should it measure?"</li></ul></aside>
 </section>
 
-<!-- 10 ────────────────────────────────────────────────────────────── -->
+<!-- 11 ────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <span class="q-tag">Proposal question 2: can one knob cover the range?</span>
   <h1>One knob, but what should it measure?</h1>
@@ -470,7 +519,7 @@
   <aside class="notes"><ul><li>Both knobs slide between least loaded and always-home.</li><li>c, for bounded-load, is a percentage of the average. Below 1 it acts like least loaded; at 2 or more, like always-home. The sweet spot is narrow, 1 to 1.25, and even then home ends 25 % above average.</li><li>k, for earliest finish, is a number of savings. With k = 3 it is 1.04 times the floor on 1,000 requests.</li><li>On 8 requests, a lead of 3 savings is most of a replica's load, so k = 3 waits too long; k = 1 or 2 is best.</li><li>So the slack must fit the scale of the input.</li></ul></aside>
 </section>
 
-<!-- 11 ────────────────────────────────────────────────────────────── -->
+<!-- 12 ────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <h1>Which rule, when</h1>
   <div class="grid2" style="grid-template-columns: 1.15fr 1fr; gap:40px;">
@@ -491,7 +540,7 @@
   <aside class="notes"><ul><li>Large inputs: 1,000 requests, 4 replicas, each compared with the lower bound.</li><li>Left: earliest finish with k = 3 is 1.04 times the floor, bounded-load 1.23, least loaded 1.43.</li><li>More hits is not the same as a smaller makespan. Bounded-load gets 88 % hits but lets home sit 25 % above average.</li><li>Right: the winner over the saving alpha and how skewed prefix popularity is. Earliest finish wins 8 of 9.</li><li>Bounded-load wins only when every prefix is equally popular and half the work is saved: then always-home is already balanced.</li></ul></aside>
 </section>
 
-<!-- 12 ────────────────────────────────────────────────────────────── -->
+<!-- 13 ────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <span class="q-tag">Proposal question 3: requests over time (future work)</span>
   <h1>Limitations and next steps</h1>
@@ -518,7 +567,7 @@
   <aside class="notes"><ul><li>Be upfront. The biggest gap is time: in a real system queues drain, so load means work still waiting.</li><li>One fixed home per prefix, the same saving share for every hit, synthetic inputs.</li><li>Large inputs are judged against a floor, and no guarantee is proved for earliest finish yet.</li><li>Next: simulate arrivals over time on a real trace (proposal question 3), a slack that scales with the load, a proof of the bound, and batching, which helped when each replica got only a few requests at a time.</li></ul></aside>
 </section>
 
-<!-- 13 ────────────────────────────────────────────────────────────── -->
+<!-- 14 ────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <h1>What a router should do</h1>
   <ul class="takeaways" style="margin-top:10px">
@@ -641,7 +690,7 @@
   const MAIN = slides.findIndex(s => s.querySelector(".backup-tag"));   // slides before the backups
   let current = 0;
   // Sections of the talk (slide numbers), shown as short lanes at the top of each slide.
-  const SECTIONS = [["Problem", 2, 4], ["Approach", 5, 8], ["Findings", 9, 11], ["Close", 12, 13]];
+  const SECTIONS = [["Problem", 2, 4], ["Approach", 5, 9], ["Findings", 10, 12], ["Close", 13, 14]];
   const tracker = document.getElementById("tracker");
   tracker.innerHTML = SECTIONS.map(([name]) => `<span>${name}</span>`).join("");
   function track() {

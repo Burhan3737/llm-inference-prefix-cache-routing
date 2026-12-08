@@ -51,6 +51,12 @@
   .qed { font-size: 24px; line-height: 1.42; border-left: 4px solid var(--ink); background: var(--soft); padding: 14px 20px; margin-top: 6px; }
   .math i { font-style: italic; }
 
+  /* Slide 6: why exact methods stop, and the lower bound. */
+  .lb-h { font: 600 28px/1.2 var(--display); margin: 0 0 10px; }
+  .lb-list { display: grid; grid-template-columns: 128px 1fr; gap: 8px 18px; margin: 0 0 30px; font-size: 21px; line-height: 1.38; }
+  .lb-list dt { font-weight: 700; color: var(--ink); }
+  .lb-list dd { margin: 0; color: var(--ink); }
+
   /* Slide 8: the two rules side by side, on one shared situation. */
   .situation { font-size: 22px; color: var(--ink2); margin: -8px 0 18px; }
   .two-rules { align-items: start; gap: 48px; flex: none; margin-top: 30px; }
@@ -344,11 +350,54 @@
       <dl><dt>idea</dt><dd>the largest of: average load, largest request, and our <b>cache-aware bound</b></dd><dt>cost</dt><dd>about n log n, any size</dd><dt>tight</dt><dd>equals the best on 57 % of small inputs (average alone: 24 %)</dd></dl>
     </div>
   </div>
-  <p class="caption">Large inputs are judged against the lower bound, so the true gap to the best can only be smaller.</p>
   <aside class="notes">Three yardsticks. Brute force for ground truth on tiny inputs. The DP keeps one number per possible load of replica 0, so its size is n times the total work: fast when work values are small integers, which is what pseudo-polynomial means. The lower bound is what lets us talk about 1,000 requests: the cache-aware part reasons that a replica's own prefix group, if larger than T, must send work away at full price. Details are in the backup slides.</aside>
 </section>
 
 <!-- 6 ─────────────────────────────────────────────────────────────── -->
+<section class="slide">
+  <h1>Large inputs: no exact answer, so a floor</h1>
+  <div class="grid2 lb" style="grid-template-columns: 1.3fr 1fr; gap: 56px; align-items: start; flex: none; margin-top: 18px;">
+    <div>
+      <h2 class="lb-h">Why the exact methods stop</h2>
+      <dl class="lb-list">
+        <dt>Brute force</dt><dd><i>m<sup>n</sup></i> routings: 531,441 for 12 requests on 3 replicas; about 10<sup>602</sup> for 1,000 on 4.</dd>
+        <dt>DP</dt><dd><i>n</i> × <i>W</i> cells, but only for 2 replicas. With <i>m</i> replicas the table grows like <i>W</i><sup><i>m</i>−1</sup>: billions of cells for 4.</dd>
+      </dl>
+      <h2 class="lb-h">The lower bound</h2>
+      <dl class="lb-list">
+        <dt>What</dt><dd>a value no routing can go below, computed in about <i>n</i> log <i>n</i>.</dd>
+        <dt>How</dt><dd>the largest of: average load, largest request, and our cache-aware bound (a prefix group too big for its home must pay full price elsewhere).</dd>
+        <dt>Tight?</dt><dd>equals the best on 57 % of small inputs, and on all 9 large 2-replica inputs (checked with the DP).</dd>
+      </dl>
+    </div>
+    <div>
+      <!-- floor <= best <= rule, so rule / floor >= rule / best. -->
+      <svg viewBox="0 0 660 300" style="width:100%; height:auto" aria-label="The floor is below the best, which is below the rule, so the ratio to the floor overstates the gap">
+        <g font-family="Segoe UI, system-ui, sans-serif" font-size="20">
+          <line x1="20" y1="150" x2="640" y2="150" stroke="#8a929e" stroke-width="2"/>
+          <path d="M640 150 l-12 -7 v14 z" fill="#8a929e"/>
+          <text x="640" y="182" fill="#8a929e" text-anchor="end" font-size="18">makespan</text>
+          <circle cx="140" cy="150" r="9" fill="#15171c"/>
+          <text x="140" y="190" fill="#15171c" text-anchor="middle" font-weight="700">floor</text>
+          <circle cx="290" cy="150" r="9" fill="#fff" stroke="#8a929e" stroke-width="3" stroke-dasharray="4 3"/>
+          <text x="290" y="190" fill="#5b6370" text-anchor="middle">best</text>
+          <text x="290" y="214" fill="#5b6370" text-anchor="middle" font-size="17">(unknown)</text>
+          <circle cx="470" cy="150" r="9" fill="#008f74"/>
+          <text x="470" y="190" fill="#008f74" text-anchor="middle" font-weight="700">rule</text>
+          <!-- What we measure: from the floor to the rule. -->
+          <path d="M140 110 v-14 h330 v14" fill="none" stroke="#15171c" stroke-width="2"/>
+          <text x="305" y="84" fill="#15171c" text-anchor="middle" font-weight="700">rule ÷ floor: what we report</text>
+          <!-- The true gap: from the best to the rule. -->
+          <path d="M290 250 v14 h180 v-14" fill="none" stroke="#5b6370" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="380" y="292" fill="#5b6370" text-anchor="middle">rule ÷ best: the true gap, smaller</text>
+        </g>
+      </svg>
+      <p class="caption" style="margin-top:6px">So 1.04 × the floor means <b>at most</b> 4 % above the best.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <h1>Fast rules, from blind to cache-aware</h1>
   <div class="ladder">
@@ -363,7 +412,7 @@
   <aside class="notes">Each step adds one piece of information. Bounded-load is from consistent hashing with bounded loads (Mirrokni, Thorup, Zadimoghaddam). Earliest finish: send each request where it would finish first; only home and the emptiest replica can win, so it reduces to: go home unless home leads the emptiest replica by more than the saving. k makes a hit worth more, because every miss adds s to the total work. With a heap and a position table, the emptiest replica costs O(1) to read and O(log m) to update.</aside>
 </section>
 
-<!-- 7 ─────────────────────────────────────────────────────────────── -->
+<!-- 8 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <h1>Why a rule must see both load and cache</h1>
   <div class="fill" style="flex-direction:column; justify-content:center;">
@@ -374,7 +423,7 @@
   <aside class="notes">Press → to route the requests on both sides at once; the conclusion appears after the 8th. Same 8 requests, the two one-signal rules from the ladder. Least loaded only sees load, so it ignores where the prefix is cached: misses inflate the total work. Pure affinity only sees the cache, so it never balances: replica 0 gets every A request. Both end at 14 while the best (brute force) is 9. That is why the last two rules weigh both signals: stay home while home is not too far ahead. Next slide: all rules on this example, the two-signal rules reach 11.</aside>
 </section>
 
-<!-- 8 ─────────────────────────────────────────────────────────────── -->
+<!-- 9 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <h1>How the two rules weigh load against cache</h1>
   <p class="situation">Same moment for both: a request with work <i>p</i> = 6 that saves <i>s</i> = 3 on its home replica. Loads so far: home 10, the others 6 and 8.</p>
@@ -441,7 +490,7 @@
   </div>
 </section>
 
-<!-- 9 ─────────────────────────────────────────────────────────────── -->
+<!-- 10 ─────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <span class="q-tag">Proposal question 1: how far from the best?</span>
   <h1>Seeing load and cache gets close to the best</h1>
@@ -456,7 +505,7 @@
   <aside class="notes"></aside>
 </section>
 
-<!-- 10 ────────────────────────────────────────────────────────────── -->
+<!-- 11 ────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <span class="q-tag">Proposal question 2: can one knob cover the range?</span>
   <h1>One knob, but what should it measure?</h1>
@@ -470,7 +519,7 @@
   <aside class="notes">Both knobs slide between least loaded and always-home. Left: c below 1 behaves like least loaded, c of 2 or more like always home; the best is 1.25. Right: k from 2 up is close to the floor on large inputs, but on 8 requests a lead of 3 savings is most of a replica's load, so k = 1 or 2 is best there. Bounded-load's percentage slack grows with the load, earliest finish's fixed slack does not.</aside>
 </section>
 
-<!-- 11 ────────────────────────────────────────────────────────────── -->
+<!-- 12 ────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <h1>Which rule, when</h1>
   <div class="grid2" style="grid-template-columns: 1.15fr 1fr; gap:40px;">
@@ -491,7 +540,7 @@
   <aside class="notes">Left: the median over five large inputs. Earliest finish with k = 3 is within 4 % of the lower bound, bounded-load 23 %, least loaded 43 %. More hits is not the same as a smaller makespan: bounded-load gets 88 % hits but lets home sit 25 % above average. Right: the map over the saving alpha and how skewed prefix popularity is. With equal popularity, always-home is already balanced, so the rule that stays home most does well.</aside>
 </section>
 
-<!-- 12 ────────────────────────────────────────────────────────────── -->
+<!-- 13 ────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <span class="q-tag">Proposal question 3: requests over time (future work)</span>
   <h1>Limitations and next steps</h1>
@@ -518,7 +567,7 @@
   <aside class="notes">Be upfront. The biggest gap is time: in a real system queues drain, so "load" means work still waiting. The rules keep their shape, but the yardsticks would need rework. Batching is only a hint: it was not in the proposal and needs the online model to be judged fairly. Numbers are in the backup.</aside>
 </section>
 
-<!-- 13 ────────────────────────────────────────────────────────────── -->
+<!-- 14 ────────────────────────────────────────────────────────────── -->
 <section class="slide">
   <h1>What a router should do</h1>
   <ul class="takeaways" style="margin-top:10px">
@@ -641,7 +690,7 @@
   const MAIN = slides.findIndex(s => s.querySelector(".backup-tag"));   // slides before the backups
   let current = 0;
   // Sections of the talk (slide numbers), shown as short lanes at the top of each slide.
-  const SECTIONS = [["Problem", 2, 4], ["Approach", 5, 8], ["Findings", 9, 11], ["Close", 12, 13]];
+  const SECTIONS = [["Problem", 2, 4], ["Approach", 5, 9], ["Findings", 10, 12], ["Close", 13, 14]];
   const tracker = document.getElementById("tracker");
   tracker.innerHTML = SECTIONS.map(([name]) => `<span>${name}</span>`).join("");
   function track() {
