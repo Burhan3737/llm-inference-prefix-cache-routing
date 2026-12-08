@@ -114,7 +114,9 @@ edit them here.
     exactly when it would still finish there no later than on the emptiest replica: home finishes at
     load(home) + p − s, the emptiest at min load + p. A larger k values a hit more, because every miss adds s
     to the total work.
-- All decide one request at a time, in arrival order. With a heap, earliest finish runs in O(n log m).
+- All decide one request at a time, in arrival order. The right column is the time for all n requests: the
+  blind rules and pure affinity O(n); the three that look at load O(n log m), because a heap keeps the emptiest
+  replica on top. Scanning all m loads for every request would be O(n·m); the heap avoids that.
 - LPT is left out: it sorts largest first, which needs requests that have not arrived yet.
 - Transition: "First, what happens with no information at all?"
 
