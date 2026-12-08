@@ -511,7 +511,7 @@
       <h2>What the model leaves out</h2>
       <ul class="points" style="font-size:26px">
         <li>Requests do not finish while others are routed; arrivals over time are not simulated.</li>
-        <li>One fixed home per prefix; every hit saves the same share of the work.</li>
+        <li>One fixed home per prefix. On large inputs every hit saves the same share of its work; only the small inputs vary it.</li>
         <li>Synthetic inputs, not a real trace.</li>
         <li>Large inputs are judged against a lower bound; no guarantee is proved for earliest finish yet.</li>
       </ul>

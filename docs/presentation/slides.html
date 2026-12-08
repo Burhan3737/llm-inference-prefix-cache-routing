@@ -511,7 +511,7 @@
       <h2>What the model leaves out</h2>
       <ul class="points" style="font-size:26px">
         <li>Requests do not finish while others are routed; arrivals over time are not simulated.</li>
-        <li>One fixed home per prefix; every hit saves the same share of the work.</li>
+        <li>One fixed home per prefix. On large inputs every hit saves the same share of its work; only the small inputs vary it.</li>
         <li>Synthetic inputs, not a real trace.</li>
         <li>Large inputs are judged against a lower bound; no guarantee is proved for earliest finish yet.</li>
       </ul>
@@ -526,7 +526,7 @@
       </ul>
     </div>
   </div>
-  <aside class="notes"><ul><li>Be upfront. The biggest gap is time: in a real system queues drain, so load means work still waiting.</li><li>One fixed home per prefix, the same saving share for every hit, synthetic inputs.</li><li>Large inputs are judged against a floor, and no guarantee is proved for earliest finish yet.</li><li>Next: simulate arrivals over time on a real trace (proposal question 3), a slack that scales with the load, a proof of the bound, and batching, which helped when each replica got only a few requests at a time.</li></ul></aside>
+  <aside class="notes"><ul><li>Be upfront. The biggest gap is time: in a real system queues drain, so load means work still waiting.</li><li>One fixed home per prefix. Synthetic inputs, not a real trace.</li><li>Savings: on the 1,000-request inputs every request saves the same share of its own work: 50 % for the scoreboard, and 20, 50 or 80 % across the 9-setting map, but always one share per input. The small inputs (slide 12) already vary it: the same 30, 50 or 90 %, a share per prefix, or a share per request, and the order of the rules did not change. Varying it on large inputs is still to do.</li><li>Large inputs are judged against a floor, and no guarantee is proved for earliest finish yet.</li><li>Next: simulate arrivals over time on a real trace (proposal question 3), a slack that scales with the load, a proof of the bound, and batching, which helped when each replica got only a few requests at a time.</li></ul></aside>
 </section>
 
 <!-- 14 ────────────────────────────────────────────────────────────── -->

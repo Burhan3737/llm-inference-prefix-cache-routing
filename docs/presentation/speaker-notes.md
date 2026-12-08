@@ -194,7 +194,11 @@ edit them here.
 ## 13. Limitations and next steps (1:00)
 
 - Be upfront. The biggest gap is time: in a real system queues drain, so load means work still waiting.
-- One fixed home per prefix, the same saving share for every hit, synthetic inputs.
+- One fixed home per prefix. Synthetic inputs, not a real trace.
+- Savings: on the 1,000-request inputs every request saves the same share of its own work: 50 % for the
+  scoreboard, and 20, 50 or 80 % across the 9-setting map, but always one share per input. The small
+  inputs (slide 12) already vary it: the same 30, 50 or 90 %, a share per prefix, or a share per request, and
+  the order of the rules did not change. Varying it on large inputs is still to do.
 - Large inputs are judged against a floor, and no guarantee is proved for earliest finish yet.
 - Next: simulate arrivals over time on a real trace (proposal question 3), a slack that scales with the load,
   a proof of the bound, and batching, which helped when each replica got only a few requests at a time.
