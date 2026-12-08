@@ -20,7 +20,7 @@ OUT.mkdir(exist_ok=True)
 # Same colours as the notebook: one fixed colour per prefix.
 PREFIX_COLORS = {"A": "#257de0", "B": "#f47230", "C": "#00b894"}
 INK, INK_2, GRID = "#191919", "#666666", "#e7e7e7"
-plt.rcParams.update({"font.size": 12, "font.family": "DejaVu Sans"})
+plt.rcParams.update({"font.size": 12, "font.family": ["Segoe UI", "DejaVu Sans"]})
 
 # The 8-request example used throughout the talk: (prefix, work p, saving s), in arrival order.
 REQUESTS = [("A", 8, 4), ("A", 6, 3), ("B", 6, 3), ("A", 6, 3), ("C", 4, 2), ("A", 4, 2), ("B", 4, 2), ("A", 4, 2)]

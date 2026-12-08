@@ -17,7 +17,7 @@ OUT.mkdir(exist_ok=True)
 PREFIX_COLORS = {"A": "#257de0", "B": "#f47230", "C": "#00b894"}
 INK, INK_2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 OURS, OTHER, PURPLE = "#008f74", "#aab3bf", "#6a4ce2"      # our rule (earliest finish), other rules, bounded-load
-plt.rcParams.update({"font.size": 14, "font.family": "DejaVu Sans", "axes.edgecolor": AXIS,
+plt.rcParams.update({"font.size": 14, "font.family": ["Segoe UI", "DejaVu Sans"], "axes.edgecolor": AXIS,
                      "axes.labelcolor": INK_2, "xtick.color": INK_2, "ytick.color": INK_2,
                      "axes.spines.top": False, "axes.spines.right": False})
 
