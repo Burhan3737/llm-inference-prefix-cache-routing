@@ -376,10 +376,10 @@
   <span class="q-tag">Proposal question 1: how far from the best?</span>
   <h1>Average and worst case, with a cache</h1>
   <div class="grid-wide" style="grid-template-columns: 1.75fr 1fr; gap: 40px;">
-    <img style="width:100%; max-height:none" src="{{img:figures/worst_ratio.png}}" alt="Average and worst ratio to the best, per rule, with a cache">
+    <img style="width:100%; max-height:none" src="{{img:figures/worst_ratio.png}}" alt="Average and worst ratio to the best, per rule, over every combination of input settings">
     <ul class="points mid">
-      <li><b>Average:</b> earliest finish 1.08, bounded-load 1.43, pure affinity 1.48.</li>
-      <li><b>Worst:</b> bounded-load 7.3. A busy home sends it to least loaded, which drops the saving.</li>
+      <li><b>Average:</b> earliest finish 1.10, bounded-load 1.34. Earliest finish wins 489 of 540 settings.</li>
+      <li><b>Worst:</b> bounded-load 9.4, when hits save 90&nbsp;%. Its fallback to least loaded drops the saving.</li>
       <li><b>Classic bound breaks:</b> Graham's 2&nbsp;−&nbsp;1/m holds only without a cache; cache-blind rules reach 10.</li>
     </ul>
   </div>

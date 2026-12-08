@@ -109,11 +109,11 @@ save(fig, "example_rules.png")
 
 # ---------------------------------------------------------------------------------------------
 # 2. Average and worst ratio to the best answer, with a cache (slide 9)
-#    Notebook section "Checks": 300 random small inputs (221 with a cache), makespan / optimum.
-#    (rule, average with a cache, worst with a cache), sorted by the average.
+#    Notebook section "Every kind of input": every combination of replicas, prefixes, popularity, sizes and
+#    savings, 5 seeds each, 2,700 inputs, makespan / exact best. (rule, average, worst), sorted by the average.
 # ---------------------------------------------------------------------------------------------
-RATIOS = [("earliest finish (k = 1)", 1.08, 2.00), ("bounded-load (c = 1.25)", 1.43, 7.33), ("pure affinity", 1.48, 3.57),
-          ("least loaded", 1.69, 10.00), ("round-robin", 1.95, 10.00), ("random", 2.12, 8.50)]
+RATIOS = [("earliest finish (k = 1)", 1.10, 1.67), ("bounded-load (c = 1.25)", 1.34, 9.43), ("least loaded", 1.60, 10.00),
+          ("pure affinity", 1.64, 3.33), ("round-robin", 1.90, 10.20), ("random", 2.01, 10.43)]
 fig, ax = plt.subplots(figsize=(7.4, 4.6))
 for y, (name, avg, worst) in enumerate(RATIOS):
     color = OURS if name.startswith("earliest") else (PURPLE if name.startswith("bounded") else "#7b8594")
@@ -128,7 +128,7 @@ ax.invert_yaxis()
 ax.axvline(1, color=INK, lw=1)
 ax.text(1.08, len(RATIOS) - 0.35, "1 = the best possible", color=INK_2, fontsize=13, va="center")
 ax.set_xlim(0.6, 11.4); ax.set_ylim(len(RATIOS) - 0.1, -0.75)
-ax.set_xlabel("makespan ÷ best possible (221 small inputs with a cache)", fontsize=14)
+ax.set_xlabel("makespan ÷ best possible (2,700 small inputs, every setting)", fontsize=14)
 ax.grid(axis="x", color=GRID, lw=0.6); ax.set_axisbelow(True)
 from matplotlib.lines import Line2D
 ax.legend(handles=[Line2D([], [], marker="o", ls="", ms=11, color="#7b8594", label="average"),

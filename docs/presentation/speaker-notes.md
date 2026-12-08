@@ -96,23 +96,25 @@ edit them here.
   because of requests that come later, which an arrival-order rule cannot know.
 - Transition: "That is one example. Now 300 of them."
 
-## 9. Average and worst case, with a cache (1:15)
+## 9. Average and worst case, with a cache (1:30)
 
 - Proposal question 1: how far from the best can a rule be?
-- 300 random small inputs; on the 221 with a cache, each rule's makespan is divided by the exact best from
-  brute force. 1 means it found the best.
+- The inputs: every combination of 2–4 replicas, 1–5 prefixes, three popularity skews (from all equal to one
+  prefix far more common), three size distributions, and five kinds of saving: the same 30, 50 or 90 % for
+  every hit, a different share per prefix, or a different share per request. Five seeds each: 540 settings,
+  2,700 inputs, 9 to 14 requests, the most we can still solve exactly. Each rule is divided by the exact best.
 - Read each row: the filled dot is the average over all inputs, the hollow dot the single worst input.
-- Average: earliest finish is 1.08, almost always the best. Bounded-load is second at 1.43, just ahead of pure
-  affinity at 1.48. The cache-blind rules are worst on average.
-- Worst case: the order between bounded-load and pure affinity flips. Pure affinity never gives up a saving,
-  so it can only lose through imbalance: 3.6. Bounded-load, when home is above c times the average, falls back
-  to least loaded, which ignores the cache, so it can throw away a 90 % saving to fix a small imbalance: 7.3.
+- Average: earliest finish 1.10, finds the exact best on 37 % of inputs. Bounded-load is second at 1.34.
+  Least loaded 1.60, pure affinity 1.64, round-robin and random about 2.
+- Earliest finish has the lowest average in 489 of the 540 settings; bounded-load in about 24.
+- Worst case: bounded-load reaches 9.4, and only when hits save 90 %. When home is above c times the
+  average it falls back to least loaded, which ignores the cache, so it throws a 90 % saving away to fix a
+  small imbalance. Pure affinity never gives up a saving, so its worst is 3.3, but it is weak on average.
 - The smallest case: two A requests, work 10, saving 9, two replicas. The best keeps both home: 2. Bounded-load
-  sees home at 1 against an average of 0.5, so it sends the second one away at full price: 10, five times worse.
-- Without a cache, least loaded is proven within 2 − 1/m of the best (Graham, 1966); we saw at most 1.42. With a
-  cache, cache-blind rules reached 10: with 90 % saved, the best pays a tenth of the work, they can pay all of it.
-- Earliest finish is the only rule that is best on average and safe in the worst case: never past 2. That is
-  observed, not proved.
+  sees home at 1 against an average of 0.5 and sends the second away at full price: 10, five times worse.
+- Without a cache, least loaded is proven within 2 − 1/m of the best (Graham, 1966). With a cache, cache-blind
+  rules reached 10: with 90 % saved, the best pays a tenth of the work, they can pay all of it.
+- Earliest finish never went past 1.7 × the best. That is observed, not proved.
 - Transition: "Both two-signal rules have a knob. What should it measure?"
 
 ## 10. One knob, but what should it measure? (1:30)
