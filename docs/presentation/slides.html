@@ -162,6 +162,7 @@
   .anim .lbl { font-size: 22px; font-weight: 700; fill: var(--ink); text-anchor: end; }
   .anim .cache { font-size: 17px; font-weight: 700; text-anchor: end; }
   .anim .wait { font-size: 18px; fill: var(--ink2); text-anchor: end; }
+  .anim .qcost { font-size: 16px; font-weight: 600; fill: var(--ink2); text-anchor: end; }
   .anim .bl { font-size: 17px; font-weight: 700; text-anchor: middle; }
   .anim .bl.dark { fill: var(--ink); stroke: #fff; stroke-width: 4px; paint-order: stroke; }
   .anim .bl.light { fill: #fff; }
@@ -657,28 +658,42 @@
     stage.style.transform = `translate(-50%, -50%) scale(${s})`;
   }
 
-  // ───────────── Routing animations (slides 2 and 3) ─────────────
-  // The 8-request example: (prefix, work p, saving s), in arrival order. Same as the notebook.
-  const REQ = [["A", 8, 4], ["A", 6, 3], ["B", 6, 3], ["A", 6, 3], ["C", 4, 2], ["A", 4, 2], ["B", 4, 2], ["A", 4, 2]];
+  // ───────────── Routing animations (slides 2, 7 and 9) ─────────────
+  // Request lists: (prefix, work p, saving s), in arrival order.
+  const SCENARIOS = {
+    // The 8-request example used throughout the talk. Same as the notebook.
+    example: [["A", 8, 4], ["A", 6, 3], ["B", 6, 3], ["A", 6, 3], ["C", 4, 2], ["A", 4, 2], ["B", 4, 2], ["A", 4, 2]],
+    // Slide 9: four requests bring the loads to 10, 6, 8 under both rules; then r4 (A, p 6, s 3) splits them.
+    split: [["A", 8, 4], ["B", 12, 6], ["C", 16, 8], ["A", 12, 6], ["A", 6, 3]],
+  };
   const HOME = { A: 0, B: 1, C: 2 };                       // which replica has each prefix cached
   const COL = { A: "#257de0", B: "#f47230", C: "#00b894" };
-  const cost = (j, r) => HOME[REQ[j][0]] === r ? REQ[j][1] - REQ[j][2] : REQ[j][1];   // hit: p - s, miss: p
+  const cost = (R, j, r) => HOME[R[j][0]] === r ? R[j][1] - R[j][2] : R[j][1];   // hit: p - s, miss: p
   const argmin = L => L.indexOf(Math.min(...L));          // least-loaded replica (lowest number on ties)
+  const earliestFinish = (R, j, L) => {                    // home unless it is more than k = 1 saving ahead
+    const h = HOME[R[j][0]], low = argmin(L);
+    return L[h] - L[low] <= R[j][2] ? h : low;
+  };
+  const boundedLoad = (R, j, L) => {                       // home if load(home) <= c x average, c = 1.25
+    const h = HOME[R[j][0]], average = L.reduce((a, b) => a + b, 0) / L.length;
+    return L[h] <= 1.25 * average ? h : argmin(L);
+  };
   const ROUTERS = {
-    ef: { title: "A router sends each request to a replica",
-          pick: (j, L) => { const h = HOME[REQ[j][0]], low = argmin(L);       // earliest finish, k = 1
-                            return L[h] - L[low] <= REQ[j][2] ? h : low; } },
-    ll: { title: "Least loaded: sees load only", pick: (j, L) => argmin(L) },
-    pa: { title: "Pure affinity: sees cache only", pick: (j, L) => HOME[REQ[j][0]] },
+    ef:  { scenario: "example", title: "A router sends each request to a replica", pick: earliestFinish },
+    ll:  { scenario: "example", title: "Least loaded: sees load only", pick: (R, j, L) => argmin(L) },
+    pa:  { scenario: "example", title: "Pure affinity: sees cache only", pick: (R, j, L) => HOME[R[j][0]] },
+    bla: { scenario: "split", title: "Bounded-load, c = 1.25", pick: boundedLoad },
+    ef1: { scenario: "split", title: "Earliest finish, k = 1", pick: earliestFinish },
   };
   function plan(key) {                                     // route every request once, up front
-    const L = [0, 0, 0];
-    return REQ.map((_, j) => { const r = ROUTERS[key].pick(j, L), s = { r, start: L[r], c: cost(j, r) }; L[r] += s.c; return s; });
+    const R = SCENARIOS[ROUTERS[key].scenario], L = [0, 0, 0];
+    return R.map((_, j) => { const r = ROUTERS[key].pick(R, j, L), s = { r, start: L[r], c: cost(R, j, r) }; L[r] += s.c; return s; });
   }
 
-  // Drawing geometry, in SVG units.
-  const X0 = 150, S = 40, QS = 13, GAP = 6, QY = 80, LY = [170, 250, 330], BH = 44, QH = 32, MOVE_MS = 650;
-  const qx = (j, first) => { let x = X0; for (let i = first; i < j; i++) x += REQ[i][1] * QS + GAP; return x; };
+  // Drawing geometry, in SVG units. The queue is scaled so every waiting request fits (qs per panel).
+  const X0 = 150, S = 40, GAP = 6, QY = 86, LY = [175, 255, 335], BH = 44, QH = 32, MOVE_MS = 650;
+  const queueScale = R => Math.min(13, (630 - GAP * (R.length - 1)) / R.reduce((a, q) => a + q[1], 0));
+  const qx = (p, j, first) => { let x = X0; for (let i = first; i < j; i++) x += p.R[i][1] * p.qs + GAP; return x; };
   const lerp = (a, b, e) => a + (b - a) * e;
 
   function box(x, y, w, h, prefix, label, kind) {         // kind: "wait" (pale), "hit" (solid), "miss" (striped)
@@ -689,7 +704,7 @@
   }
 
   function drawPanel(p, a) {
-    const f = a.placed, e = a.moving ? a.e : 0, n = REQ.length;
+    const R = p.R, f = a.placed, e = a.moving ? a.e : 0, n = R.length;
     let o = `<text x="0" y="22" class="ttl" style="dominant-baseline:auto">${p.title}</text>`;
     const L = [0, 0, 0];
     for (let j = 0; j < f; j++) L[p.steps[j].r] += p.steps[j].c;
@@ -700,27 +715,31 @@
            `<line x1="${X0}" x2="${X0 + 14.6 * S}" y1="${LY[r] + BH / 2 + 5}" y2="${LY[r] + BH / 2 + 5}" stroke="#e3e6ea" stroke-width="1.5"/>`;
     }
     const firstWaiting = a.moving ? f + 1 : f;             // requests still waiting, in a row above the lanes
-    if (firstWaiting < n) o += `<text x="${X0 - 16}" y="${QY}" class="wait">waiting</text>`;
-    for (let j = firstWaiting; j < n; j++)
-      o += box(a.moving ? lerp(qx(j, f), qx(j, f + 1), e) : qx(j, f), QY, REQ[j][1] * QS, QH, REQ[j][0], `r${j}`, "wait");
+    if (firstWaiting < n) o += `<text x="${X0 - 16}" y="${QY}" class="wait">waiting</text>` +
+                               `<text x="${X0 - 16}" y="${QY - QH / 2 - 8}" class="qcost">full cost</text>`;
+    for (let j = firstWaiting; j < n; j++) {
+      const x = a.moving ? lerp(qx(p, j, f), qx(p, j, f + 1), e) : qx(p, j, f), w = R[j][1] * p.qs;
+      o += box(x, QY, w, QH, R[j][0], `r${j}`, "wait") +
+           `<text x="${x + w / 2}" y="${QY - QH / 2 - 8}" class="qcost" style="text-anchor:middle">${R[j][1]}</text>`;
+    }
     for (let j = 0; j < f; j++) {                          // requests already routed
       const s = p.steps[j];
-      o += box(X0 + s.start * S, LY[s.r], s.c * S, BH, REQ[j][0], `r${j}`, HOME[REQ[j][0]] === s.r ? "hit" : "miss");
+      o += box(X0 + s.start * S, LY[s.r], s.c * S, BH, R[j][0], `r${j}`, HOME[R[j][0]] === s.r ? "hit" : "miss");
     }
     if (a.moving) {                                        // the request in flight: shrinks if it is a hit
-      const s = p.steps[f], hit = HOME[REQ[f][0]] === s.r;
-      o += box(lerp(X0, X0 + s.start * S, e), lerp(QY, LY[s.r], e), lerp(REQ[f][1] * QS, s.c * S, e), lerp(QH, BH, e),
-               REQ[f][0], `r${f}`, e > 0.6 ? (hit ? "hit" : "miss") : "wait");
+      const s = p.steps[f], hit = HOME[R[f][0]] === s.r;
+      o += box(lerp(X0, X0 + s.start * S, e), lerp(QY, LY[s.r], e), lerp(R[f][1] * p.qs, s.c * S, e), lerp(QH, BH, e),
+               R[f][0], `r${f}`, e > 0.6 ? (hit ? "hit" : "miss") : "wait");
     }
     for (let r = 0; r < 3; r++) o += `<text x="${X0 + L[r] * S + 10}" y="${LY[r]}" class="num">${L[r]}</text>`;
     if (f === n && !a.moving) {                            // finished: mark the busiest replica (the makespan)
-      const ms = Math.max(...L), hits = p.steps.filter((s, j) => HOME[REQ[j][0]] === s.r).length;
+      const ms = Math.max(...L), hits = p.steps.filter((s, j) => HOME[R[j][0]] === s.r).length;
       o += `<line x1="${X0 + ms * S}" x2="${X0 + ms * S}" y1="${LY[0] - BH / 2 - 8}" y2="${LY[2] + BH / 2 + 8}" stroke="#191919" stroke-width="2" stroke-dasharray="7 5"/>` +
            `<text x="${X0}" y="395" class="note" fill="#191919">busiest replica: ${ms}   ·   cache hits: ${hits} of ${n}</text>`;
     } else if (f > 0 && !a.moving) {                       // what just happened to the last request
-      const j = f - 1, s = p.steps[j], hit = HOME[REQ[j][0]] === s.r;
-      o += `<text x="${X0}" y="395" class="note" fill="${hit ? COL[REQ[j][0]] : "#191919"}">r${j} (prefix ${REQ[j][0]}) → replica ${s.r}: ` +
-           (hit ? `cache hit, pays ${s.c} instead of ${REQ[j][1]}` : `cache miss, pays the full ${REQ[j][1]}`) + `</text>`;
+      const j = f - 1, s = p.steps[j], hit = HOME[R[j][0]] === s.r;
+      o += `<text x="${X0}" y="395" class="note" fill="${hit ? COL[R[j][0]] : "#191919"}">r${j} (prefix ${R[j][0]}) → replica ${s.r}: ` +
+           (hit ? `cache hit, pays ${s.c} instead of ${R[j][1]}` : `cache miss, pays the full ${R[j][1]}`) + `</text>`;
     }
     p.svg.innerHTML = o;
   }
@@ -735,7 +754,8 @@
         const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
         svg.setAttribute("viewBox", "0 0 800 415");
         wrap.appendChild(svg);
-        return { title: ROUTERS[k].title, steps: plan(k), svg };
+        const R = SCENARIOS[ROUTERS[k].scenario];
+        return { title: ROUTERS[k].title, steps: plan(k), svg, R, qs: queueScale(R) };
       });
       const bar = document.createElement("div");
       bar.className = "anim-bar";
@@ -751,18 +771,19 @@
       el.append(wrap, bar);
       this.playBtn = bar.querySelector('[data-act="play"]');
       this.count = bar.querySelector(".count");
+      this.n = this.panels[0].R.length;                    // every panel of one animation plays the same requests
       this.placed = 0; this.moving = false; this.e = 0; this.timer = null;
       this.draw();
     }
-    get done() { return this.placed === REQ.length && !this.moving; }
+    get done() { return this.placed === this.n && !this.moving; }
     draw() {
       this.panels.forEach(p => drawPanel(p, this));
-      this.count.textContent = `${this.placed} of ${REQ.length} routed`;
+      this.count.textContent = `${this.placed} of ${this.n} routed`;
       this.slide.querySelectorAll(".reveal").forEach(r => r.classList.toggle("on", this.done));
     }
     step() {                                               // route the next request (animated); false if none left
       if (this.moving) this.land();
-      if (this.placed >= REQ.length) return false;
+      if (this.placed >= this.n) return false;
       this.moving = true;
       const t0 = performance.now();
       const tick = now => {
@@ -784,7 +805,7 @@
     }
     stopPlay() { clearInterval(this.timer); this.timer = null; this.playBtn.textContent = "▶ Play"; }
     reset() { this.stopPlay(); cancelAnimationFrame(this.raf); this.moving = false; this.placed = 0; this.draw(); }
-    finish() { this.stopPlay(); cancelAnimationFrame(this.raf); this.moving = false; this.placed = REQ.length; this.draw(); }
+    finish() { this.stopPlay(); cancelAnimationFrame(this.raf); this.moving = false; this.placed = this.n; this.draw(); }
   }
   const anims = new Map([...document.querySelectorAll(".anim")].map(el => [el.closest(".slide"), new Anim(el)]));
 
