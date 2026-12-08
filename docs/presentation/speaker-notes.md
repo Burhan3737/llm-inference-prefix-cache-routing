@@ -135,7 +135,25 @@ edit them here.
   this request lose by staying, against what it saves?"
 - Transition: "Both rules have a knob. What should it measure, and which rule wins on large inputs?"
 
-## 10. Seeing load and cache gets close to the best (1:15)
+## 10. Large inputs: what the knob should measure (1:30)
+
+- Proposal question 2: can one knob cover the whole range? Large inputs: 1,000 requests on 4 replicas,
+  divided by the floor.
+- Both knobs slide between least loaded and always home.
+- Left, bounded-load's c, a percentage of the average. Below 1 it acts like least loaded, at 2 or more like
+  always home. The best is c = 1.25, and even then it is 1.23 × the floor: home may sit 25 % above the
+  average, and that excess is the makespan.
+- Right, earliest finish's k, a number of savings. Solid line, 1,000 requests: from k = 2 up it is close to the
+  floor, 1.04 at k = 3. Dotted line, 8 requests: k = 1 or 2 is best; at k = 3 a lead of 3 savings is most of a
+  replica's load, so it waits too long. The slack must fit the scale.
+- Across 9 settings (how much a hit saves × how skewed the popularity is), earliest finish with k = 3 wins 8.
+  Bounded-load wins only when every prefix is equally popular and half the work is saved: then always home is
+  already balanced, and the rule that stays home most does well. The full map is in the backup slides.
+- On the same large inputs: earliest finish k = 3 is 1.04 × the floor with 65 % hits; bounded-load 1.23 with
+  88 % hits; least loaded 1.43. More hits is not the same as a smaller makespan.
+- Transition: "And over every kind of small input, against the exact best?"
+
+## 11. Seeing load and cache gets close to the best (1:15)
 
 - Proposal question 1: how far from the best are the rules?
 - The inputs: every combination of 2–4 replicas, 1–5 prefixes, three popularity skews (from all equal to one
@@ -149,28 +167,9 @@ edit them here.
 - So the more a rule knows, and the better it weighs the two signals, the closer it gets to the best.
 - Earliest finish has the lowest average in 489 of the 540 settings (k = 1 in 370, k = 3 in 119); bounded-load
   in about 24.
-- Transition: "Both two-signal rules have a knob. What should it measure?"
+- Transition: "What does this leave out, and what comes next?"
 
-## 11. One knob, but what should it measure? (1:30)
-
-- Both knobs slide between least loaded and always-home.
-- c, for bounded-load, is a percentage of the average. Below 1 it acts like least loaded; at 2 or more, like
-  always-home. The sweet spot is narrow, 1 to 1.25, and even then home ends 25 % above average.
-- k, for earliest finish, is a number of savings. With k = 3 it is 1.04 times the floor on 1,000 requests.
-- On 8 requests, a lead of 3 savings is most of a replica's load, so k = 3 waits too long; k = 1 or 2 is best.
-- So the slack must fit the scale of the input.
-
-## 12. Which rule, when (1:30)
-
-- Large inputs: 1,000 requests, 4 replicas, each compared with the lower bound.
-- Left: earliest finish with k = 3 is 1.04 times the floor, bounded-load 1.23, least loaded 1.43.
-- More hits is not the same as a smaller makespan. Bounded-load gets 88 % hits but lets home sit 25 % above
-  average.
-- Right: the winner over the saving alpha and how skewed prefix popularity is. Earliest finish wins 8 of 9.
-- Bounded-load wins only when every prefix is equally popular and half the work is saved: then always-home is
-  already balanced.
-
-## 13. Limitations and next steps (1:00)
+## 12. Limitations and next steps (1:00)
 
 - Be upfront. The biggest gap is time: in a real system queues drain, so load means work still waiting.
 - One fixed home per prefix, the same saving share for every hit, synthetic inputs.
@@ -178,7 +177,7 @@ edit them here.
 - Next: simulate arrivals over time on a real trace (proposal question 3), a slack that scales with the load,
   a proof of the bound, and batching, which helped when each replica got only a few requests at a time.
 
-## 14. What a router should do (0:45)
+## 13. What a router should do (0:45)
 
 - Three things to remember.
 - Price the cache in: cache-blind rules averaged 1.6 to 2 times the best; earliest finish 1.10.
