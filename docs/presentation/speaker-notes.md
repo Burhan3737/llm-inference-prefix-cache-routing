@@ -119,20 +119,24 @@ edit them here.
 ## 9. How the two rules weigh load against cache (1:30)
 
 - Both rules answer one question for every request: stay home and take the hit, or go to the emptiest replica
-  and pay full price? Same five requests on both sides; the number above each waiting request is its full cost.
-- Press → four times: r0 to r3 all go home on both sides, and the loads reach 10, 6 and 8.
-- Now r4: prefix A, full cost 6, it saves 3 at home. Same moment, same loads, for both rules.
-- Left, bounded-load. It compares home with the average load, here 8. c = 1.25 lets home be up to 25 % above
-  the average: 1.25 × 8 = 10. Home is at 10, exactly at the limit, so r4 stays home: replica 0 ends at 13.
-  - Small c behaves like least loaded, large c like always home. It never looks at how much r4 saves.
-- Right, earliest finish. It compares home with the emptiest replica: home is 4 ahead. With k = 1 it allows a
-  lead of one saving, 3. 4 is more than 3, so r4 goes to replica 1 at full price: it ends at 12.
-  - Check: at home r4 would finish at 10 + 3 = 13; on replica 1 at 6 + 6 = 12. With k = 1 the rule simply
-    sends each request where it finishes first.
-  - A larger k values a hit more: every miss adds s to the total work. With k = 2, r4 would have stayed home.
-- Result: bounded-load keeps every hit (5 of 5) but its busiest replica is 13; earliest finish gives up one hit
-  and ends at 12. Bounded-load asks "is home busy compared with the average?"; earliest finish asks "what does
-  this request lose by staying, against what it saves?"
+  and pay full price?
+- The slide opens mid-way: r0 to r3 went home under both rules, so the loads are the same on both sides:
+  replica 0 has 10, replica 1 has 6, replica 2 has 8. One request is left, r4: prefix A, so its home is
+  replica 0. Full cost 6, it saves 3 at home. Same request, same loads; only the rule differs.
+- Left, bounded-load, c = 1.25. Read the three lines under it:
+  - the average load is (10 + 6 + 8) ÷ 3 = 8;
+  - home may go up to 1.25 × 8 = 10;
+  - home is at 10, not above the limit, so r4 stays home.
+- Right, earliest finish, k = 1:
+  - home is ahead of the emptiest replica by 10 − 6 = 4;
+  - the allowed lead is k × s = 1 × 3 = 3;
+  - 4 is more than 3, so r4 goes to the emptiest replica, replica 1, at full price.
+- Press →: r4 moves. Left, a hit: replica 0 ends at 10 + 3 = 13. Right, a miss: replica 1 ends at 6 + 6 = 12.
+- Why earliest finish is right here: at home r4 would finish at 13, on replica 1 at 12. With k = 1 the rule
+  sends each request where it finishes first. Bounded-load compared home with the average (8) instead of the
+  emptiest replica (6), and never looked at how much r4 saves.
+- A larger k values a hit more, because every miss adds s to the total work: with k = 2 the allowed lead would
+  be 6, and r4 would have stayed home too.
 - Transition: "Both rules have a knob. What should it measure, and which rule wins on large inputs?"
 
 ## 10. Large inputs: what the knob should measure (1:30)
